@@ -1,0 +1,11 @@
+title = "ASU Research Discovery Atlas Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public Figma design file IDs (not credentials) and CI ephemeral test passwords"
+paths = [
+  '''figma/figma-state-ledger\.json''',
+  '''\.github/workflows/ci\.yml''',
+]

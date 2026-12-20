@@ -1,0 +1,40 @@
+# Local secrets & environment overrides (NEVER commit)
+.env
+.env.*
+!.env.example
+!.env.staging.example
+!.env.production.example
+workers/gemini-proxy/.dev.vars
+secrets/
+*.key
+*.pem
+
+# Dependencies & build caches
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.turbo/
+.wrangler/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python virtualenvs & ETL scratch/backups
+.venv/
+etl/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+etl/batch_shards/
+*.parquet
+*.jsonl
+*.csv
+*.xlsx
+*.sqlite
+
+# OS files
+.DS_Store
+*.log

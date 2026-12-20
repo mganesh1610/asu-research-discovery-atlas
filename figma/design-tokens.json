@@ -1,0 +1,251 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "project": "ASU Public Research Discovery Atlas",
+    "version": "1.0.0",
+    "scope": "Public extracted datasets only (Pure, Skysong Innovations, ASU Faculty Excellence, Public ASU Search, Public CVs, Public ORCID). Excludes Nexus Research Roster and internal prod/dev users.",
+    "figmaTarget": {
+      "teamPlanKey": "team::1687230616273713543",
+      "recommendedFileName": "ASU Research Discovery Atlas — Design System & Product UI",
+      "collections": [
+        "01 · Color Primitives",
+        "02 · Semantic Theme (Modes: Editorial Light | Observatory Dark)",
+        "03 · Domain Accents",
+        "04 · Spacing & Layout",
+        "05 · Radii & Elevation"
+      ]
+    }
+  },
+  "colorPrimitives": {
+    "alabaster": {
+      "50": "#FDFCFA",
+      "100": "#FAF9F6",
+      "200": "#F3F0EA",
+      "300": "#E7E2D8",
+      "400": "#D4CEC2"
+    },
+    "obsidian": {
+      "950": "#0E1014",
+      "900": "#151820",
+      "850": "#1C202B",
+      "800": "#242A38",
+      "700": "#333B4D",
+      "600": "#4B5568",
+      "500": "#697386",
+      "400": "#8E97A8",
+      "300": "#B8C0CE",
+      "200": "#DCE1EA"
+    },
+    "asuMaroon": {
+      "950": "#460A1D",
+      "900": "#64112C",
+      "700": "#8C1D40",
+      "600": "#A6264E",
+      "500": "#C23B63",
+      "100": "#FBECEF",
+      "50": "#FDF5F7"
+    },
+    "sunGold": {
+      "700": "#9A6700",
+      "600": "#C78A00",
+      "500": "#E6A800",
+      "400": "#FFC627",
+      "200": "#FFE79E",
+      "100": "#FFF6D9"
+    },
+    "scienceIndigo": {
+      "700": "#1D4ED8",
+      "600": "#2563EB",
+      "500": "#3B82F6",
+      "100": "#EFF6FF",
+      "950": "#172554"
+    },
+    "grantTeal": {
+      "700": "#0F766E",
+      "600": "#0D9488",
+      "500": "#14B8A6",
+      "100": "#F0FDFA",
+      "950": "#042F2E"
+    },
+    "skysongCopper": {
+      "700": "#B45309",
+      "600": "#D97706",
+      "500": "#F59E0B",
+      "100": "#FFFBEB",
+      "950": "#451A03"
+    },
+    "excellencePlum": {
+      "700": "#6D28D9",
+      "600": "#7C3AED",
+      "500": "#8B5CF6",
+      "100": "#F5F3FF",
+      "950": "#2E1065"
+    },
+    "aiCyan": {
+      "700": "#0E7490",
+      "600": "#0891B2",
+      "500": "#06B6D4",
+      "100": "#ECFEFF",
+      "950": "#083344"
+    },
+    "status": {
+      "confirmed": "#15803D",
+      "confirmedBg": "#ECFDF5",
+      "possible": "#B45309",
+      "possibleBg": "#FFFBEB",
+      "conflict": "#B91C1C",
+      "conflictBg": "#FEF2F2",
+      "gap": "#475569",
+      "gapBg": "#F1F5F9"
+    }
+  },
+  "semanticModes": {
+    "editorialLight": {
+      "bg/canvas": "#FAF9F6",
+      "bg/surface": "#FFFFFF",
+      "bg/surface-subtle": "#F3F0EA",
+      "bg/surface-elevated": "#FFFFFF",
+      "bg/glass": "rgba(255, 255, 255, 0.84)",
+      "border/subtle": "#E7E2D8",
+      "border/default": "#D4CEC2",
+      "border/focus": "#8C1D40",
+      "text/primary": "#151820",
+      "text/secondary": "#4B5568",
+      "text/muted": "#697386",
+      "text/on-brand": "#FFFFFF",
+      "brand/primary": "#8C1D40",
+      "brand/primary-hover": "#64112C",
+      "brand/accent": "#FFC627",
+      "brand/tint": "#FDF5F7",
+      "ai/surface": "#F8F7FF",
+      "ai/border": "#DDD6FE",
+      "ai/accent": "#6D28D9",
+      "ai/citation-pill-bg": "#F5F3FF",
+      "ai/citation-pill-text": "#5B21B6"
+    },
+    "observatoryDark": {
+      "bg/canvas": "#0E1014",
+      "bg/surface": "#151820",
+      "bg/surface-subtle": "#1C202B",
+      "bg/surface-elevated": "#242A38",
+      "bg/glass": "rgba(21, 24, 32, 0.84)",
+      "border/subtle": "#242A38",
+      "border/default": "#333B4D",
+      "border/focus": "#FFC627",
+      "text/primary": "#F8FAFC",
+      "text/secondary": "#B8C0CE",
+      "text/muted": "#8E97A8",
+      "text/on-brand": "#FFFFFF",
+      "brand/primary": "#C23B63",
+      "brand/primary-hover": "#A6264E",
+      "brand/accent": "#FFC627",
+      "brand/tint": "#2A121C",
+      "ai/surface": "#181629",
+      "ai/border": "#3B2D6E",
+      "ai/accent": "#A78BFA",
+      "ai/citation-pill-bg": "#261E47",
+      "ai/citation-pill-text": "#DDD6FE"
+    }
+  },
+  "domainAccents": {
+    "publications": {
+      "lightFg": "#1D4ED8",
+      "lightBg": "#EFF6FF",
+      "darkFg": "#60A5FA",
+      "darkBg": "#172554",
+      "label": "Scholarly Publications (Pure)"
+    },
+    "grants": {
+      "lightFg": "#0F766E",
+      "lightBg": "#F0FDFA",
+      "darkFg": "#2DD4BF",
+      "darkBg": "#042F2E",
+      "label": "Grants & Funding (Pure)"
+    },
+    "technologies": {
+      "lightFg": "#B45309",
+      "lightBg": "#FFFBEB",
+      "darkFg": "#FBBF24",
+      "darkBg": "#451A03",
+      "label": "Licensable IP (Skysong)"
+    },
+    "excellence": {
+      "lightFg": "#6D28D9",
+      "lightBg": "#F5F3FF",
+      "darkFg": "#C4B5FD",
+      "darkBg": "#2E1065",
+      "label": "Faculty Excellence & Honors"
+    },
+    "cvCareer": {
+      "lightFg": "#0E7490",
+      "lightBg": "#ECFEFF",
+      "darkFg": "#22D3EE",
+      "darkBg": "#083344",
+      "label": "Public CV & Directory"
+    }
+  },
+  "typography": {
+    "families": {
+      "display": "Newsreader",
+      "displayFallback": "Source Serif 4, Georgia, serif",
+      "ui": "Plus Jakarta Sans",
+      "uiFallback": "Inter, -apple-system, sans-serif",
+      "mono": "JetBrains Mono",
+      "monoFallback": "ui-monospace, SFMono-Regular, monospace"
+    },
+    "scale": {
+      "display/hero": { "font": "display", "size": 52, "lineHeight": 58, "weight": 600, "tracking": "-0.025em" },
+      "display/page": { "font": "display", "size": 36, "lineHeight": 42, "weight": 600, "tracking": "-0.02em" },
+      "heading/h2": { "font": "display", "size": 26, "lineHeight": 32, "weight": 600, "tracking": "-0.015em" },
+      "heading/h3": { "font": "ui", "size": 19, "lineHeight": 26, "weight": 600, "tracking": "-0.01em" },
+      "heading/card": { "font": "ui", "size": 16, "lineHeight": 22, "weight": 600, "tracking": "-0.005em" },
+      "body/lg": { "font": "ui", "size": 16, "lineHeight": 26, "weight": 400, "tracking": "0em" },
+      "body/md": { "font": "ui", "size": 14, "lineHeight": 22, "weight": 400, "tracking": "0em" },
+      "body/sm": { "font": "ui", "size": 13, "lineHeight": 19, "weight": 400, "tracking": "0em" },
+      "label/caps": { "font": "ui", "size": 11, "lineHeight": 14, "weight": 700, "tracking": "0.08em", "transform": "uppercase" },
+      "metric/kpi": { "font": "mono", "size": 28, "lineHeight": 32, "weight": 600, "tracking": "-0.02em", "tabularNums": true },
+      "metric/inline": { "font": "mono", "size": 13, "lineHeight": 18, "weight": 500, "tracking": "0em", "tabularNums": true }
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": {
+      "0": 0, "1": 4, "2": 8, "3": 12, "4": 16, "5": 20, "6": 24,
+      "8": 32, "10": 40, "12": 48, "16": 64, "20": 80, "24": 96
+    },
+    "layout": {
+      "desktopWidth": 1440,
+      "desktopMaxContent": 1320,
+      "desktopColumns": 12,
+      "desktopGutter": 24,
+      "desktopMargin": 60,
+      "tabletWidth": 768,
+      "tabletColumns": 8,
+      "mobileWidth": 390,
+      "mobileColumns": 4,
+      "topNavHeight": 68,
+      "filterRailWidth": 280,
+      "aiDrawerWidth": 440
+    }
+  },
+  "radii": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "pill": 9999
+  },
+  "elevation": {
+    "cardRest": "0 1px 2px rgba(21, 24, 32, 0.05), 0 0 0 1px rgba(21, 24, 32, 0.04)",
+    "cardHover": "0 10px 28px -8px rgba(21, 24, 32, 0.12), 0 2px 6px rgba(21, 24, 32, 0.04)",
+    "drawerShadow": "-16px 0 40px -12px rgba(21, 24, 32, 0.18)",
+    "commandPalette": "0 24px 64px -16px rgba(21, 24, 32, 0.26)"
+  },
+  "motion": {
+    "fast": "140ms cubic-bezier(0.2, 0, 0, 1)",
+    "standard": "240ms cubic-bezier(0.22, 1, 0.36, 1)",
+    "drawer": "320ms cubic-bezier(0.16, 1, 0.3, 1)",
+    "reducedMotionRespect": true
+  }
+}

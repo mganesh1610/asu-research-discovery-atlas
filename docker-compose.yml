@@ -1,0 +1,42 @@
+services:
+  postgres-dev:
+    image: pgvector/pgvector:pg17
+    container_name: asu-atlas-pg-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: asu_research_atlas_dev
+      POSTGRES_USER: atlas_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-atlas_local_dev_only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - atlas_pg_dev_data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d/atlas-sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas_admin -d asu_research_atlas_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-staging:
+    image: pgvector/pgvector:pg17
+    container_name: asu-atlas-pg-staging
+    restart: unless-stopped
+    profiles: ["staging"]
+    environment:
+      POSTGRES_DB: asu_research_atlas_staging
+      POSTGRES_USER: atlas_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-atlas_local_staging_only}
+    ports:
+      - "5433:5432"
+    volumes:
+      - atlas_pg_staging_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas_admin -d asu_research_atlas_staging"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  atlas_pg_dev_data:
+  atlas_pg_staging_data:

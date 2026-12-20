@@ -1,0 +1,21 @@
+{
+  "name": "asu-atlas-gemini-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --env dev",
+    "types": "wrangler types --env dev --env-file .dev.vars.example",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy:dev": "wrangler deploy --env dev",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:prod": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.40.0"
+  }
+}

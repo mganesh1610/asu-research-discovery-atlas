@@ -1,0 +1,111 @@
+/*
+ * ASU Research Discovery Atlas — Vercel Geist × components.build Semantic Token Layer
+ * Follows https://vercel.com/geist/introduction & https://github.com/vercel/components.build
+ * Tailwind v4 @theme inline + oklch() semantic CSS variables + non-stacking Geist Materials.
+ * Strict Public Data Scope: Pure, Skysong IP, Faculty Excellence, ASU Search, Public CVs.
+ */
+
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Fonts */
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Semantic surfaces & foregrounds */
+  --color-background: var(--ds-background-100);
+  --color-background-subtle: var(--ds-background-200);
+  --color-foreground: var(--ds-gray-1000);
+  --color-muted-foreground: var(--ds-gray-900);
+  --color-subtle-foreground: var(--ds-gray-700);
+  --color-border: var(--ds-gray-alpha-200);
+  --color-border-strong: var(--ds-gray-alpha-400);
+
+  /* Punctuation semantic colors */
+  --color-brand: var(--atlas-maroon);
+  --color-brand-foreground: var(--atlas-maroon-foreground);
+  --color-confirmed: var(--ds-green-700);
+  --color-ip: var(--ds-blue-700);
+  --color-possible: var(--ds-amber-700);
+
+  /* Geist Material radii (never stack two materials on one node) */
+  --radius-material-base: 6px;
+  --radius-material-small: 6px;
+  --radius-material-medium: 12px;
+  --radius-material-tooltip: 6px;
+  --radius-material-menu: 12px;
+  --radius-material-modal: 12px;
+  --radius-material-fullscreen: 16px;
+}
+
+:root {
+  /* Light Mode — Vercel Geist High-Contrast Precision */
+  --ds-background-100: oklch(1 0 0);              /* #FFFFFF */
+  --ds-background-200: oklch(0.985 0 0);          /* #FAFAFA */
+  --ds-gray-1000: oklch(0.205 0 0);               /* #171717 Primary Ink */
+  --ds-gray-900: oklch(0.51 0 0);                 /* #666666 Secondary */
+  --ds-gray-700: oklch(0.65 0 0);                 /* #8F8F8F Tertiary */
+  --ds-gray-alpha-100: rgb(0 0 0 / 0.05);
+  --ds-gray-alpha-200: rgb(0 0 0 / 0.08);
+  --ds-gray-alpha-400: rgb(0 0 0 / 0.14);
+
+  /* Punctuation Semantics */
+  --atlas-maroon: oklch(0.42 0.145 8);            /* #8C1D40 ASU Maroon */
+  --atlas-maroon-foreground: oklch(1 0 0);
+  --ds-green-700: oklch(0.54 0.14 148);           /* #248A3D Confirmed / Active */
+  --ds-blue-700: oklch(0.56 0.21 255);            /* #0070F3 Skysong IP */
+  --ds-amber-700: oklch(0.66 0.17 70);            /* #D97706 Possible Match */
+
+  /* Geist Gray-Alpha Elevation Shadows (no opaque gray halos) */
+  --ds-shadow-base: 0 0 0 1px var(--ds-gray-alpha-200);
+  --ds-shadow-small: 0 0 0 1px var(--ds-gray-alpha-200), 0 2px 6px rgb(0 0 0 / 0.06);
+  --ds-shadow-medium: 0 0 0 1px var(--ds-gray-alpha-200), 0 4px 14px rgb(0 0 0 / 0.08);
+  --ds-shadow-menu: 0 0 0 1px var(--ds-gray-alpha-200), 0 8px 24px rgb(0 0 0 / 0.10);
+  --ds-shadow-modal: 0 0 0 1px var(--ds-gray-alpha-200), 0 24px 56px rgb(0 0 0 / 0.14);
+}
+
+.dark {
+  /* Dark Mode — Vercel Geist Pure Black (#000000 / #0A0A0A) */
+  --ds-background-100: oklch(0 0 0);              /* #000000 */
+  --ds-background-200: oklch(0.14 0 0);           /* #0A0A0A */
+  --ds-gray-1000: oklch(0.945 0 0);               /* #EDEDED */
+  --ds-gray-900: oklch(0.71 0 0);                 /* #A1A1A1 */
+  --ds-gray-700: oklch(0.51 0 0);                 /* #666666 */
+  --ds-gray-alpha-100: rgb(255 255 255 / 0.06);
+  --ds-gray-alpha-200: rgb(255 255 255 / 0.12);
+  --ds-gray-alpha-400: rgb(255 255 255 / 0.22);
+
+  /* AA-Contrast Dark Punctuation Semantics */
+  --atlas-maroon: oklch(0.62 0.18 8);             /* #E04673 High-contrast ASU Rose */
+  --atlas-maroon-foreground: oklch(0 0 0);
+  --ds-green-700: oklch(0.66 0.14 148);           /* #45A557 */
+  --ds-blue-700: oklch(0.67 0.19 252);            /* #3291FF */
+  --ds-amber-700: oklch(0.77 0.16 74);            /* #F5A623 */
+
+  --ds-shadow-base: 0 0 0 1px var(--ds-gray-alpha-200);
+  --ds-shadow-small: 0 0 0 1px var(--ds-gray-alpha-200), 0 2px 8px rgb(0 0 0 / 0.45);
+  --ds-shadow-medium: 0 0 0 1px var(--ds-gray-alpha-200), 0 8px 24px rgb(0 0 0 / 0.55);
+  --ds-shadow-menu: 0 0 0 1px var(--ds-gray-alpha-200), 0 14px 36px rgb(0 0 0 / 0.65);
+  --ds-shadow-modal: 0 0 0 1px var(--ds-gray-alpha-200), 0 24px 64px rgb(0 0 0 / 0.78);
+}
+
+/* components.build Declarative State Hooks (data-slot + data-state) */
+[data-slot="scholar-entity-row"][data-state="active"] {
+  background-color: var(--ds-background-200);
+  box-shadow: inset 2.5px 0 0 var(--atlas-maroon);
+}
+
+[data-slot="provenance-badge"][data-state="confirmed"] {
+  color: var(--ds-green-700);
+}
+
+[data-slot="provenance-badge"][data-state="possible"] {
+  color: var(--ds-amber-700);
+}
+
+[data-slot="tabular-metric"] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,3 @@
+# Example local Wrangler secrets (NEVER commit .dev.vars)
+PROXY_TOKEN=replace-with-local-dev-proxy-token
+BATCH_TOKEN=replace-with-local-batch-token

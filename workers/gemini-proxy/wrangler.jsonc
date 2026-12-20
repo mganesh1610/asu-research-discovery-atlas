@@ -1,0 +1,129 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "asu-atlas-gemini-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "DAILY_CAP_PROXY": "2000",
+    "DAILY_CAP_BATCH": "500",
+    "ALLOWED_ORIGINS": "https://atlas.asu.edu"
+  },
+  "secrets_store_secrets": [
+    {
+      "binding": "GEMINI_API_KEY_SECRET",
+      "store_id": "db0d450844df417195d44997850621d9",
+      "secret_name": "GEMINI_API_KEY"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TOKEN_RATE_LIMITER",
+        "class_name": "TokenRateLimiter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["TokenRateLimiter"]
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "asu-atlas-gemini-proxy-dev",
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.25
+        }
+      },
+      "vars": {
+        "APP_ENV": "dev",
+        "DAILY_CAP_PROXY": "200",
+        "DAILY_CAP_BATCH": "500",
+        "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000"
+      },
+      "secrets_store_secrets": [
+        {
+          "binding": "GEMINI_API_KEY_SECRET",
+          "store_id": "db0d450844df417195d44997850621d9",
+          "secret_name": "GEMINI_API_KEY"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "TOKEN_RATE_LIMITER",
+            "class_name": "TokenRateLimiter"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": ["TokenRateLimiter"]
+        }
+      ]
+    },
+    "staging": {
+      "name": "asu-atlas-gemini-proxy-staging",
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.25
+        }
+      },
+      "vars": {
+        "APP_ENV": "staging",
+        "DAILY_CAP_PROXY": "500",
+        "DAILY_CAP_BATCH": "5000",
+        "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:3001"
+      },
+      "secrets_store_secrets": [
+        {
+          "binding": "GEMINI_API_KEY_SECRET",
+          "store_id": "db0d450844df417195d44997850621d9",
+          "secret_name": "GEMINI_API_KEY"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "TOKEN_RATE_LIMITER",
+            "class_name": "TokenRateLimiter"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": ["TokenRateLimiter"]
+        }
+      ]
+    }
+  }
+}

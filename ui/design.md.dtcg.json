@@ -1,0 +1,435 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Archival scientific monograph and Swiss instrument design system for the ASU Public Research Discovery Atlas.",
+  "color": {
+    "$type": "color",
+    "primary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.094,
+          0.094,
+          0.09
+        ],
+        "hex": "#181817"
+      }
+    },
+    "secondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.329,
+          0.325,
+          0.306
+        ],
+        "hex": "#54534e"
+      }
+    },
+    "tertiary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.549,
+          0.114,
+          0.251
+        ],
+        "hex": "#8c1d40"
+      }
+    },
+    "neutral": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.965,
+          0.953,
+          0.925
+        ],
+        "hex": "#f6f3ec"
+      }
+    },
+    "surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.937,
+          0.925,
+          0.89
+        ],
+        "hex": "#efece3"
+      }
+    },
+    "muted": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.396,
+          0.388,
+          0.365
+        ],
+        "hex": "#65635d"
+      }
+    },
+    "rule": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.839,
+          0.82,
+          0.776
+        ],
+        "hex": "#d6d1c6"
+      }
+    },
+    "on-tertiary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      }
+    },
+    "confirmed": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.122,
+          0.42,
+          0.212
+        ],
+        "hex": "#1f6b36"
+      }
+    },
+    "ip-blue": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.059,
+          0.322,
+          0.729
+        ],
+        "hex": "#0f52ba"
+      }
+    },
+    "possible": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.561,
+          0.318,
+          0
+        ],
+        "hex": "#8f5100"
+      }
+    },
+    "obsidian": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.067,
+          0.071,
+          0.078
+        ],
+        "hex": "#111214"
+      }
+    },
+    "obsidian-surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.098,
+          0.106,
+          0.122
+        ],
+        "hex": "#191b1f"
+      }
+    },
+    "obsidian-ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.949,
+          0.937,
+          0.914
+        ],
+        "hex": "#f2efe9"
+      }
+    },
+    "obsidian-secondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.659,
+          0.651,
+          0.62
+        ],
+        "hex": "#a8a69e"
+      }
+    },
+    "obsidian-rule": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.176,
+          0.2
+        ],
+        "hex": "#2b2d33"
+      }
+    },
+    "obsidian-maroon": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.941,
+          0.416,
+          0.576
+        ],
+        "hex": "#f06a93"
+      }
+    },
+    "obsidian-confirmed": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.322,
+          0.769,
+          0.471
+        ],
+        "hex": "#52c478"
+      }
+    },
+    "obsidian-ip": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.392,
+          0.651,
+          1
+        ],
+        "hex": "#64a6ff"
+      }
+    },
+    "obsidian-possible": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.961,
+          0.69,
+          0.255
+        ],
+        "hex": "#f5b041"
+      }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xs": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "plate-margin": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      }
+    },
+    "marginalia-width": {
+      "$value": {
+        "value": 440,
+        "unit": "px"
+      }
+    }
+  },
+  "rounded": {
+    "$type": "dimension",
+    "none": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "xs": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "full": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      }
+    }
+  },
+  "typography": {
+    "display-plate": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Newsreader",
+        "fontSize": {
+          "value": 44,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": -0.025,
+          "unit": "em"
+        },
+        "lineHeight": 48
+      }
+    },
+    "headline-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Newsreader",
+        "fontSize": {
+          "value": 30,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": -0.02,
+          "unit": "em"
+        },
+        "lineHeight": 36
+      }
+    },
+    "headline-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Newsreader",
+        "fontSize": {
+          "value": 22,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": -0.015,
+          "unit": "em"
+        },
+        "lineHeight": 28
+      }
+    },
+    "ui-heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Geist",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": -0.01,
+          "unit": "em"
+        },
+        "lineHeight": 20
+      }
+    },
+    "body-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Geist",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 22
+      }
+    },
+    "body-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Geist",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 18
+      }
+    },
+    "data-mono": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Geist Mono",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "lineHeight": 17
+      }
+    },
+    "folio-caps": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Geist Mono",
+        "fontSize": {
+          "value": 10,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.08,
+          "unit": "em"
+        },
+        "lineHeight": 14
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+name: CI — Public Audit, Migrations, Worker & App Build
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+jobs:
+  privacy-and-secrets:
+    name: Privacy & Secret Guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run public-only repository audit
+        run: python3 scripts/audit_public_only.py --repo-only
+
+  postgres-migrations-and-sandbox:
+    name: PostgreSQL 17 + pgvector Migrations & RO Sandbox
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: asu_research_atlas_ci
+          POSTGRES_USER: atlas_admin
+          POSTGRES_PASSWORD: ci_ephemeral_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create runtime roles and apply migrations 01-07
+        env:
+          DATABASE_URL_ADMIN: postgresql://atlas_admin:ci_ephemeral_password@localhost:5432/asu_research_atlas_ci
+        run: |
+          psql "$DATABASE_URL_ADMIN" -v ON_ERROR_STOP=1 -c "CREATE ROLE atlas_app WITH LOGIN PASSWORD 'ci_app_pw';"
+          PG_BIN="$(dirname "$(which psql)")" ./scripts/migrate.sh --env dev
+      - name: Verify ai_assistant_ro rejects write/DDL operations
+        run: |
+          psql "postgresql://atlas_app:ci_app_pw@localhost:5432/asu_research_atlas_ci" -v ON_ERROR_STOP=1 -c "
+            BEGIN;
+            SET LOCAL ROLE ai_assistant_ro;
+            SELECT COUNT(*) FROM public_atlas.mv_researcher_directory;
+            SELECT * FROM public_atlas.get_funding_runway_as_of(CURRENT_DATE, NULL, NULL);
+            ROLLBACK;
+          "
+          ! psql "postgresql://atlas_app:ci_app_pw@localhost:5432/asu_research_atlas_ci" -v ON_ERROR_STOP=1 -c "
+            BEGIN;
+            SET LOCAL ROLE ai_assistant_ro;
+            CREATE TEMP TABLE blocked_write_test (id INT);
+            ROLLBACK;
+          "
+
+  cloudflare-worker:
+    name: Cloudflare Gemini Proxy Worker
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/gemini-proxy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: workers/gemini-proxy/package-lock.json
+      - run: npm ci
+      - run: npm run types
+      - run: npm run typecheck
+      - run: npm test
+
+  nextjs-web-app:
+    name: Next.js Typecheck, Unit Tests & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build Next.js production bundle
+        env:
+          NEXT_PUBLIC_APP_ENV: staging
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          DATABASE_URL: postgresql://atlas_app:ci_placeholder@localhost:5432/asu_research_atlas_ci
+          GEMINI_PROXY_URL: https://asu-atlas-gemini-proxy-staging.defender-asu.workers.dev
+          GEMINI_PROXY_TOKEN: ci-placeholder-token
+          GEMINI_EMBEDDING_MODEL: gemini-embedding-001
+          GEMINI_EMBEDDING_DIM: "768"
+          GEMINI_CHAT_MODEL: gemini-3.5-flash
+          CORPUS_VERSION_TAG: public-2026-12-20
+        run: npm run build

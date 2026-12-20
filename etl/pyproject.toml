@@ -1,0 +1,13 @@
+[project]
+name = "asu-atlas-etl"
+version = "1.0.0"
+description = "Strict public-only ETL & Gemini Batch API embedding pipeline for ASU Research Discovery Atlas"
+requires-python = ">=3.11"
+dependencies = [
+  "psycopg[binary]>=3.2.0",
+  "pgvector>=0.3.6",
+  "beautifulsoup4>=4.12.0",
+  "httpx>=0.28.0",
+  "pyarrow>=19.0.0",
+  "numpy>=2.0.0",
+]

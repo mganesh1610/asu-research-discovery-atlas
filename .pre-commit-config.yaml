@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.0
+    hooks:
+      - id: gitleaks
+        name: Detect hardcoded secrets (gitleaks)
+  - repo: local
+    hooks:
+      - id: audit-public-only
+        name: Public-only data & secret audit
+        entry: python3 scripts/audit_public_only.py --repo-only
+        language: system
+        pass_filenames: false
+      - id: typecheck-worker
+        name: Cloudflare Worker TypeScript check
+        entry: bash -c "cd workers/gemini-proxy && npm run typecheck"
+        language: system
+        files: ^workers/gemini-proxy/
+        pass_filenames: false

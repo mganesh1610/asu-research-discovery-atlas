@@ -1,0 +1,120 @@
+{
+  "fileKey": "4H1KNTlJ58XQJPJ7LqgeAs",
+  "fileUrl": "https://www.figma.com/design/4H1KNTlJ58XQJPJ7LqgeAs",
+  "sessionId": "4bb0990c-9877-41ba-a90a-0f9e467edac3",
+  "pages": {
+    "00 · Cover & Documentation": "0:1",
+    "01 · Foundations & Variables": "2:2",
+    "02 · Component Library": "2:3",
+    "03 · Data Viz & AI Patterns": "2:4",
+    "04 · Desktop Screens (1440px)": "2:5",
+    "05 · Tablet & Mobile (768 / 390)": "2:6",
+    "06 · Dark Mode & Drawers": "2:7",
+    "07 · Dev Handoff & DB Contract": "2:8",
+    "08 · Editorial Studio V3 (Zero-Box)": "20:3",
+    "09 · Apple 27 Redesign (macOS · iPadOS · iOS)": "34:4",
+    "10 · Geist × components.build (Flagship Web)": "47:4",
+    "11 · DESIGN.md — Sonoran Monograph (Final Flagship)": "57:4",
+    "12 · Apple 27 × Geist — Glass Blueprint": "75:4"
+  },
+  "collections": {
+    "primitives": { "id": "VariableCollectionId:3:2", "count": 60 },
+    "semanticTheme": { "id": "VariableCollectionId:3:63", "lightModeId": "3:1", "darkModeId": "3:2", "count": 37 },
+    "spacingRadii": { "id": "VariableCollectionId:3:101", "count": 16 }
+  },
+  "specNodeId": "2:47",
+  "coverNodeId": "2:9",
+  "foundations": { "lightBoard": "3:133", "darkBoard": "3:243", "typeBoard": "3:353" },
+  "components": {
+    "Button": "4:25",
+    "SourcePill": "4:44",
+    "MatchConfidence": "4:53",
+    "CitationPill": "4:64",
+    "KpiTile": "4:90",
+    "TopNav": "4:91",
+    "CardResearcher": "4:115",
+    "CardTechnology": "4:153",
+    "CardGrant": "4:164",
+    "CardExcellence": "4:172"
+  },
+  "patterns": {
+    "Treemap": "5:5",
+    "TrajectoryChart": "5:49",
+    "FingerprintMatrix": "5:137",
+    "AudienceSummaryCard": "5:175",
+    "CopilotDrawer": "5:203"
+  },
+  "screensDesktop": {
+    "00_FlagshipDiscoveryHomeV2": "16:732",
+    "01_BentoDiscoveryHome": "6:2",
+    "02_Researcher360_WithAIDrawer": "7:162",
+    "03_ResearcherDirectory_CompareTray": "8:234",
+    "04_SkysongIPMarketplace_Drawer": "8:560",
+    "05_GrantsIntelligence": "9:572",
+    "06_PublicationsExplorer": "9:669",
+    "07_FacultyExcellenceHall": "9:765",
+    "08_AtlasAIStudio": "9:864",
+    "09_UnitsCrossUnitNetwork": "14:752",
+    "10_PersonWiseFullDossier": "15:732"
+  },
+  "screensResponsive": {
+    "Mobile01_Home": "10:2",
+    "Mobile02_Profile": "10:36",
+    "Mobile03_AtlasAISheet": "10:75",
+    "Tablet_Directory": "10:92"
+  },
+  "darkModeAndOverlays": {
+    "Dark01_BentoDiscoveryHome": "11:1035",
+    "Dark02_Researcher360_WithAIDrawer": "11:1147",
+    "Overlay_CommandPalette": "10:479",
+    "Overlay_EvidencePopover": "10:504"
+  },
+  "devHandoff": {
+    "DataContractBoard": "10:747"
+  },
+  "editorialStudioV3": {
+    "V3_01_BroadsheetDiscoveryHome": "20:4",
+    "V3_02_PersonWiseMonograph": "21:2",
+    "V3_03_CrossUnitEditorialInfographic": "22:2"
+  },
+  "apple27LiquidGlass": {
+    "pageId": "34:4",
+    "macOS27_01_DiscoveryAndCrossUnitAtlas": "35:4",
+    "macOS27_02_PersonWiseScholarDossier_AtlasAI": "36:4",
+    "iPadOS27_03_UnitsConstellation_ExcellenceHall": "37:4",
+    "iOS27_04_DiscoveryAndPublicSearch": "38:4",
+    "iOS27_05_PersonWiseFullDossier": "38:75",
+    "iOS27_06_AtlasAILiquidGlassSheet": "38:145"
+  },
+  "geistComponentsBuild": {
+    "pageId": "47:4",
+    "Geist_01_ArchitectureAndMaterials": "47:12",
+    "Geist_02_LightFlagshipDiscovery": "48:4",
+    "Geist_03_DarkScholarMonograph_AtlasAISQL": "49:4",
+    "Geist_04_CommandMenuModal_ResponsiveMobile": "50:4"
+  },
+  "sonoranMonographDesignMd": {
+    "pageId": "57:4",
+    "designMdPath": "public-research-atlas/DESIGN.md",
+    "Plate_01_DesignMdSpecAndLint": "57:11",
+    "Plate_02_FlagshipDiscoveryPlate": "58:4",
+    "Plate_03_ScholarMonograph_ObsidianAI": "59:4",
+    "Plate_04_CrossUnitBoards_MobilePlate": "60:4"
+  },
+  "apple27GeistGlassBlueprint": {
+    "pageId": "75:4",
+    "Screen_01_LightDiscovery_GlassBlueprint": "75:11",
+    "Screen_02_HybridDossier_SmokedGlassAI": "76:4",
+    "Screen_03_DarkConstellation_Excellence": "77:4",
+    "Screen_04_iOS27Geist_MobileTrio": "78:4",
+    "Screen_05_BiodesignInstituteExplorer": "82:5",
+    "Screen_06_AtlasAIStudio_CodexLayout": "83:4",
+    "Screen_07_ResearcherLeaderboard_MultiFilter": "84:5",
+    "Screen_08_DynamicFundingRunway": "94:4",
+    "Screen_09_RemainingFundsLeaderboard_SharedVsUnshared": "98:5",
+    "Screen_10_BiodesignRemainingLeaderboard": "102:4",
+    "Screen_11_SharedTeamRoster_MultiPI": "107:4",
+    "Screen_12_IndividualFundingDossier_TeamFlow": "108:4",
+    "Screen_13_VelMurugan_SharedTeamRoster": "163:4"
+  }
+}

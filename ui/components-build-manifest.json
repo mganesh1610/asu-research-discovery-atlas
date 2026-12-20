@@ -1,0 +1,121 @@
+{
+  "$schema": "https://components.build/schema/registry.json",
+  "name": "@asu-atlas/geist-ui",
+  "specCompliance": {
+    "designSystem": "https://vercel.com/geist/introduction",
+    "componentSpec": "https://github.com/vercel/components.build",
+    "dataScope": "public_only_excluding_nexus_and_private_users"
+  },
+  "taxonomy": {
+    "primitives": [
+      {
+        "name": "DialogPrimitive",
+        "provider": "@radix-ui/react-dialog",
+        "a11y": ["focus-trap", "escape-dismiss", "aria-labelledby", "portal"]
+      },
+      {
+        "name": "TabsPrimitive",
+        "provider": "@radix-ui/react-tabs",
+        "a11y": ["roving-tabindex", "arrow-key-navigation", "aria-selected"]
+      },
+      {
+        "name": "CommandPrimitive",
+        "provider": "cmdk",
+        "a11y": ["aria-autocomplete", "keyboard-group-navigation", "live-result-count"]
+      },
+      {
+        "name": "TooltipPrimitive",
+        "provider": "@radix-ui/react-tooltip",
+        "a11y": ["hover-and-focus-trigger", "escape-dismiss", "aria-describedby"]
+      }
+    ],
+    "components": [
+      {
+        "name": "GeistGauge",
+        "dataSlot": "gauge",
+        "material": "none",
+        "props": ["value", "max", "label", "size", "accent"],
+        "notes": "SVG circular arc gauge using Geist Mono tabular numerals"
+      },
+      {
+        "name": "GeistSnippet",
+        "dataSlot": "snippet",
+        "material": "base",
+        "dataStates": ["idle", "copied"],
+        "notes": "Copyable DOI, Patent ID, or SQL query snippet with clipboard feedback"
+      },
+      {
+        "name": "StatusDot",
+        "dataSlot": "status-dot",
+        "dataStates": ["confirmed", "possible", "conflict", "gap", "active"],
+        "notes": "Semantic punctuation indicator preserving cross-source provenance taxonomy"
+      },
+      {
+        "name": "BlueprintGrid",
+        "dataSlot": "blueprint-grid",
+        "props": ["crosshairs", "columns"],
+        "notes": "1px structural hairline layout with + intersection crosshairs (zero nested box slop)"
+      }
+    ],
+    "compoundBlocks": [
+      {
+        "name": "ScholarDossier",
+        "exports": [
+          "ScholarDossier.Root",
+          "ScholarDossier.Header",
+          "ScholarDossier.KpiStrip",
+          "ScholarDossier.FundingMix",
+          "ScholarDossier.GrantList",
+          "ScholarDossier.PatentLedger",
+          "ScholarDossier.SkysongCases",
+          "ScholarDossier.AcademiesHonors",
+          "ScholarDossier.BoardsDirectory",
+          "ScholarDossier.Publications"
+        ],
+        "dataSlot": "scholar-dossier",
+        "dataAttributes": ["data-scope=\"public\"", "data-match-confidence"],
+        "pgBacking": [
+          "public_atlas.mv_researcher_360",
+          "public_atlas.grants",
+          "public_atlas.cv_patents",
+          "public_atlas.skysong_technologies",
+          "public_atlas.faculty_excellence_awards",
+          "public_atlas.scholar_boards_and_service"
+        ],
+        "figmaNodeLight": "48:4",
+        "figmaNodeDark": "49:4"
+      },
+      {
+        "name": "CrossUnitBridges",
+        "exports": [
+          "CrossUnitBridges.Root",
+          "CrossUnitBridges.Constellation",
+          "CrossUnitBridges.CorridorBars",
+          "CrossUnitBridges.CorridorInspector"
+        ],
+        "dataSlot": "cross-unit-bridges",
+        "pgBacking": ["public_atlas.mv_unit_collaboration_edges"],
+        "figmaNodes": ["37:4", "48:4"]
+      },
+      {
+        "name": "AtlasAICommand",
+        "exports": [
+          "AtlasAICommand.Dialog",
+          "AtlasAICommand.Inspector",
+          "AtlasAICommand.SqlTrace",
+          "AtlasAICommand.CitationLedger",
+          "AtlasAICommand.Composer"
+        ],
+        "dataSlot": "atlas-ai-command",
+        "material": "modal",
+        "dataStates": ["open", "closed", "streaming", "grounded"],
+        "pgBacking": [
+          "ai_copilot.hybrid_search_chunks",
+          "ai_copilot.person_ai_summaries",
+          "role:ai_assistant_ro (statement_timeout=3s)"
+        ],
+        "figmaNodes": ["49:4", "50:4"]
+      }
+    ]
+  }
+}

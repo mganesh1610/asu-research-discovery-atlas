@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f4f2ec;
+  --color-ink: #171717;
+  --color-ink-secondary: #54534e;
+  --color-ink-muted: #76746e;
+  --color-rule: rgba(23, 23, 23, 0.09);
+  --color-rule-strong: rgba(23, 23, 23, 0.16);
+
+  --color-maroon: #8c1d40;
+  --color-maroon-soft: #fdf2f5;
+  --color-emerald: #1f6b36;
+  --color-emerald-bright: #34c759;
+  --color-skysong: #0f52ba;
+  --color-amber: #b45309;
+
+  --color-obsidian: #111214;
+  --color-obsidian-surface: #181a1f;
+  --color-obsidian-rule: rgba(255, 255, 255, 0.11);
+  --color-obsidian-ink: #f3f1ec;
+  --color-obsidian-muted: #9e9d97;
+  --color-obsidian-rose: #f06a93;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating Apple 27 Liquid Glass Surface */
+.liquid-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 249, 246, 0.82) 100%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 0 0 1px rgba(23, 23, 23, 0.08),
+    0 12px 32px rgba(23, 23, 23, 0.06);
+}
+
+/* Smoked Glass Obsidian AI Surface */
+.smoked-glass {
+  background: linear-gradient(180deg, rgba(17, 18, 20, 0.96) 0%, rgba(22, 24, 29, 0.98) 100%);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.32);
+}
+
+/* 1px Blueprint Grid Crosshair Marker */
+.blueprint-cell {
+  position: relative;
+}
+
+.blueprint-cell::before {
+  content: "+";
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(23, 23, 23, 0.28);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 23, 23, 0.16);
+  border-radius: 9999px;
+}
+.smoked-glass ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
