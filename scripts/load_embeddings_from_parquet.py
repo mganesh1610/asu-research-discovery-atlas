@@ -62,7 +62,14 @@ def main() -> None:
     db_url = resolve_db_url(atlas_root, args.env, args.db_url)
 
     t_copy = time.perf_counter()
-    with psycopg.connect(db_url, autocommit=False) as conn, conn.cursor() as cur:
+    with psycopg.connect(
+        db_url,
+        autocommit=False,
+        keepalives=1,
+        keepalives_idle=30,
+        keepalives_interval=10,
+        keepalives_count=5,
+    ) as conn, conn.cursor() as cur:
         cur.execute("SET statement_timeout = 0;")
         cur.execute("DROP INDEX IF EXISTS ai_copilot.idx_chunks_embedding_hnsw;")
         cur.execute("DROP INDEX IF EXISTS ai_copilot.idx_chunks_content_tsv;")
