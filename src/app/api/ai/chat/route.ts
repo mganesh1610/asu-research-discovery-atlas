@@ -594,6 +594,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const synthesisSucceeded = Boolean(finalMarkdown);
     if (!finalMarkdown) {
       finalMarkdown =
         "I retrieved the matching public records above, but could not complete synthesis in this turn. Please refine your query or inspect the SQL trace.";
@@ -647,7 +648,7 @@ export async function POST(req: NextRequest) {
         ]
       );
 
-      if (queryVecLiteral && finalMarkdown.length > 40) {
+      if (synthesisSucceeded && queryVecLiteral && finalMarkdown.length > 40) {
         await query(
           `INSERT INTO ai_copilot.query_response_cache
              (normalized_query, scope_key, query_embedding, response_markdown, structured_widgets, citations_json, corpus_version_tag, expires_at)
