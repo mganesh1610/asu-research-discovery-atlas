@@ -31,8 +31,9 @@
   --color-obsidian-rose: #f06a93;
 }
 
-:root {
-  color-scheme: light;
+:root,
+html.light {
+  color-scheme: only light;
   --atlas-canvas: #f8f7f4;
   --atlas-surface: #ffffff;
   --atlas-surface-subtle: #faf9f6;

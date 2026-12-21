@@ -69,13 +69,22 @@ function getServerThemeSnapshot(): AtlasTheme {
 
 function applyDocumentTheme(next: AtlasTheme) {
   if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="color-scheme"]');
   if (next === "dark") {
-    document.documentElement.classList.add("dark");
+    root.classList.add("dark");
+    root.classList.remove("light");
+    root.style.colorScheme = "dark";
+    meta?.setAttribute("content", "dark");
   } else {
-    document.documentElement.classList.remove("dark");
+    root.classList.remove("dark");
+    root.classList.add("light");
+    root.style.colorScheme = "only light";
+    meta?.setAttribute("content", "only light");
   }
   try {
-    localStorage.setItem("atlas-theme", next);
+    localStorage.setItem("atlas-theme-mode", next);
+    localStorage.removeItem("atlas-theme");
   } catch {
     // ignore storage errors
   }
