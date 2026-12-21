@@ -6,11 +6,16 @@ const globalForPg = globalThis as unknown as { atlasPool?: Pool };
 export function getPool(): Pool {
   if (!globalForPg.atlasPool) {
     const env = getServerEnv();
+    const wantsSsl =
+      /[?&]sslmode=(require|verify-ca|verify-full)/i.test(env.DATABASE_URL) ||
+      process.env.DATABASE_SSL === "true";
+    const maxConns = Number(process.env.DATABASE_POOL_MAX ?? "10") || 10;
     globalForPg.atlasPool = new Pool({
       connectionString: env.DATABASE_URL,
-      max: 16,
+      ssl: wantsSsl ? { rejectUnauthorized: false } : undefined,
+      max: maxConns,
       idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 10_000,
     });
   }
   return globalForPg.atlasPool;
