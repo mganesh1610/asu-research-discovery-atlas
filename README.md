@@ -1,8 +1,22 @@
 # ASU Research Discovery Atlas
 
-**Public research intelligence & grounded AI discovery platform** over **2,433 ASU scholars**, **139,149 publications**, **16,259 sponsored grants ($8.38B)**, **208,625 Elsevier Fingerprint concept weights**, **1,405 Skysong Innovations public IP disclosures**, and **2,053 ASU Faculty Excellence honors**—built with **PostgreSQL 18**, **`pgvector` 1.0**, **Gemini** (`gemini-embedding-001` + `gemini-3.5-flash`) behind a **Cloudflare Worker security proxy**, **Next.js App Router**, and the **Figma Glass Blueprint** design system.
+**Live Production App:** [https://asu.mganesh.site](https://asu.mganesh.site) ([AI Studio](https://asu.mganesh.site/ai) · [Grant Runway BI](https://asu.mganesh.site/funding) · [322-Unit Constellation](https://asu.mganesh.site/network) · [Health JSON](https://asu.mganesh.site/api/health))
 
-> **Strict Public-Only Data Boundary:** This system and repository ingest **exclusively** public web portal captures (`asu.elsevierpure.com`, `skysonginnovations.com` with hidden inventor emails scrubbed, and `asu.edu/academics/faculty-excellence/`). Internal university databases, private user tables, passwords, Nexus Research Roster records, and personal emails are strictly excluded and enforced by automated privacy audits (`scripts/audit_public_only.py` + `gitleaks`).
+**Public research intelligence and grounded AI discovery platform** over **2,433 ASU scholars**, **139,149 publications**, **16,259 sponsored grants ($8.38B)**, **208,625 Elsevier Fingerprint concept weights**, **1,405 Skysong Innovations public IP disclosures**, and **2,053 ASU Faculty Excellence honors**, deployed live at **`$0/mo`** on **Microsoft Azure Container Apps + Azure PostgreSQL 17 (`pgvector 0.8.7`)** paired with a **keyless Google Cloud Run Vertex AI proxy** (`gemini-embedding-001` + `gemini-3.5-flash`), **Cloudflare DNS**, **Next.js 16 App Router**, and the **Figma Glass Blueprint** design system.
+
+> **Strict Public-Only Data Boundary:** This system and repository ingest **exclusively** public web portal captures (`asu.elsevierpure.com`, `skysonginnovations.com` with hidden inventor emails scrubbed, and `asu.edu/academics/faculty-excellence/`). Internal university databases, private user tables, passwords, internal rosters, and personal emails are strictly excluded and enforced by automated privacy audits (`scripts/audit_public_only.py` + `gitleaks`).
+
+---
+
+## Live Multi-Cloud Production Stack (`$0/mo`)
+
+| Layer | Production Resource | Details |
+| :--- | :--- | :--- |
+| **Web Frontend & API** | Microsoft Azure Container Apps (`asu-research-atlas`, North Central US) | Standard `WorkloadProfiles` (Consumption-only, `$0` fee), `0.5 vCPU / 1 GiB`, scale `0-3`, custom domain `https://asu.mganesh.site` with free auto-renewing DigiCert/GeoTrust Azure Managed Certificate |
+| **Relational + Vector DB** | Azure Database for PostgreSQL 17.12 (`Standard_B1ms`) | `2.37 GB` on `32 GiB` SSD, 28 tables + 5 MVs, `145,065` `halfvec(768)` HNSW + GIN FTS chunks bulk-loaded from a `202 MB` ZSTD Parquet archive (`$0` re-embedding), `ai_assistant_ro` read-only role |
+| **Keyless AI Proxy** | Google Cloud Run (`asu-atlas-vertex-proxy`, `us-central1`) | Zero-dependency Node proxy (`services/vertex-proxy/server.mjs`, `min-instances=0`, `256 MiB`) using attached SA `atlas-vertex-proxy` (`roles/aiplatform.user`, **0 static JSON keys**) -> Vertex AI `global/gemini-3.5-flash` + `us-central1/gemini-embedding-001` |
+| **DNS & CI/CD** | Cloudflare DNS (`mganesh.site`) + GitHub Actions & GHCR | 3-stage `dev -> staging -> main` promotion, 4-job CI (`audit_public_only.py`, `gitleaks`, DDL validation, Next.js build) + immutable GHCR container publishing |
+| **Live Production Latency** | **7.03-9.6 ms** warm AI cache (`2.55-2.88 ms` DB, `$0` LLM tokens) | `10.5-34.0 ms` live `ai_assistant_ro` SQL tools; `20.6-24.6 ms` Skysong IP and scholar funding routes |
 
 ---
 
