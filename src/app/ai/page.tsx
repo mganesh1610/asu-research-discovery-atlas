@@ -4,7 +4,9 @@ import React, { useEffect, useState } from "react";
 import {
   ArrowUp,
   CheckCircle2,
+  Copy,
   Database,
+  Download,
   ExternalLink,
   Loader2,
   Plus,
@@ -14,7 +16,7 @@ import {
 } from "lucide-react";
 import { GeistGauge, SimpleMarkdown } from "@/components/blueprint-primitives";
 import type { AiTurn } from "@/components/smoked-glass-ai-drawer";
-import { formatNumber } from "@/lib/format";
+import { exportRowsToCsv, formatNumber } from "@/lib/format";
 
 interface SessionSummary {
   session_id: string;
@@ -297,6 +299,34 @@ export default function AtlasAiStudioPage() {
                   ))}
                 </div>
               ) : null}
+
+              {/* Response Actions Toolbar (Copy Markdown + Export CSV — Figma 83:4) */}
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px] text-neutral-500">
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard?.writeText(t.markdown)}
+                  className="inline-flex items-center gap-1 hover:text-[#8c1d40]"
+                >
+                  <Copy className="h-3 w-3" />
+                  Copy Markdown
+                </button>
+                {t.widgets.some((w) => w.rows && w.rows.length > 0) ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const tbl = t.widgets.find((w) => w.rows && w.rows.length > 0);
+                      if (tbl?.rows) exportRowsToCsv("atlas-ai-sql-output.csv", tbl.rows);
+                    }}
+                    className="inline-flex items-center gap-1 hover:text-[#0f52ba]"
+                  >
+                    <Download className="h-3 w-3" />
+                    Export Table CSV
+                  </button>
+                ) : null}
+                <span>
+                  · {t.cached ? "Served from semantic cache ($0 LLM)" : `${t.totalLatencyMs} ms`}
+                </span>
+              </div>
             </div>
           ))}
 
@@ -336,10 +366,19 @@ export default function AtlasAiStudioPage() {
               placeholder="Ask a quantitative funding question, compare scholars, or search across 139,149 papers & 1,405 Skysong IP disclosures..."
               className="w-full resize-none bg-transparent text-xs text-neutral-900 placeholder-neutral-500 outline-none"
             />
-            <div className="mt-2 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-mono text-[10px] text-neutral-500">
-                <span>Mode: SQL + Hybrid pgvector RAG</span>
-                <span>· Scope: Public Only</span>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-neutral-500">
+                {["@Joshua LaBaer", "@Vel Murugan", "@Petra Fromme", "@Paul Westerhoff"].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setInput((prev) => `${prev ? prev + " " : ""}${m.slice(1)} `)}
+                    className="rounded-full border border-black/10 bg-white px-2 py-0.5 text-[10px] text-neutral-600 hover:border-[#8c1d40]/40 hover:text-[#8c1d40]"
+                  >
+                    {m}
+                  </button>
+                ))}
+                <span className="ml-1">· Mode: SQL + Hybrid pgvector RAG</span>
               </div>
               <button
                 type="submit"

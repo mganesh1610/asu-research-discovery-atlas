@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { useAtlasUi } from "@/components/atlas-shell";
 import { GeistGauge, StatusDot } from "@/components/blueprint-primitives";
-import { formatCompact, formatNumber, formatUsd, getInitials } from "@/lib/format";
+import { cleanOrgLabel, formatCompact, formatNumber, formatUsd, getInitials } from "@/lib/format";
 
 interface OverviewData {
   elapsedMs: number;
@@ -96,7 +96,7 @@ export default function DiscoveryHomePage() {
   const maxSharedPubs = Math.max(1, ...(data?.topCorridors || []).map((c) => c.shared_publications));
 
   const cliSnippet = topCorridor
-    ? `$ atlas bridge --a ${topCorridor.org_a_code || "UNIT_A"} --b ${topCorridor.org_b_code || "UNIT_B"}`
+    ? `$ atlas bridge --a "${cleanOrgLabel(topCorridor.org_a_name, topCorridor.org_a_code, 16)}" --b "${cleanOrgLabel(topCorridor.org_b_name, topCorridor.org_b_code, 16)}"`
     : "$ atlas bridge --a SOLS --b BIODESIGN";
 
   return (
@@ -128,6 +128,7 @@ export default function DiscoveryHomePage() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href={topScholar ? `/scholars/${topScholar.slug}` : "/scholars"}
+                data-keep-light="true"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#171717] shadow-sm transition hover:bg-neutral-100"
               >
                 {topScholar ? `Open ${topScholar.display_name} Dossier` : "Explore Scholars"}
@@ -166,7 +167,7 @@ export default function DiscoveryHomePage() {
               <div className="min-w-0 space-y-1">
                 <div className="text-sm font-semibold text-white">
                   {topCorridor
-                    ? `${topCorridor.org_a_code || topCorridor.org_a_name.slice(0, 22)} × ${topCorridor.org_b_code || topCorridor.org_b_name.slice(0, 22)}`
+                    ? `${cleanOrgLabel(topCorridor.org_a_name, topCorridor.org_a_code, 22)} × ${cleanOrgLabel(topCorridor.org_b_name, topCorridor.org_b_code, 22)}`
                     : "Cross-Unit Bridge"}
                 </div>
                 <p className="text-xs leading-snug text-neutral-300">
@@ -275,7 +276,7 @@ export default function DiscoveryHomePage() {
                 key={s.person_id}
                 href={`/scholars/${s.slug}`}
                 data-slot="scholar-entity-row"
-                className="flex items-center justify-between gap-4 px-5 py-3 transition hover:bg-[#f8f7f4]"
+                className="ledger-row flex items-center justify-between gap-4 px-5 py-3 transition hover:bg-[#f8f7f4]"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#171717] font-mono text-xs font-semibold text-white">
@@ -286,6 +287,10 @@ export default function DiscoveryHomePage() {
                       <span className="truncate text-sm font-semibold text-[#8c1d40]">
                         {s.display_name}
                       </span>
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1f6b36]"
+                        title="Confirmed public portal record"
+                      />
                       {s.is_biodesign_unit ? (
                         <span className="rounded-full bg-[#1f6b36]/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#1f6b36]">
                           Biodesign
@@ -347,8 +352,8 @@ export default function DiscoveryHomePage() {
                   <div key={`${c.org_a_id}-${c.org_b_id}`} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="truncate font-medium text-neutral-800">
-                        {c.org_a_code || c.org_a_name.slice(0, 20)} ×{" "}
-                        {c.org_b_code || c.org_b_name.slice(0, 20)}
+                        {cleanOrgLabel(c.org_a_name, c.org_a_code, 22)} ×{" "}
+                        {cleanOrgLabel(c.org_b_name, c.org_b_code, 22)}
                       </span>
                       <span className="shrink-0 font-mono font-semibold tabular-nums text-[#8c1d40]">
                         {formatNumber(c.shared_publications)}

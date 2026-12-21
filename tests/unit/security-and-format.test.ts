@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { formatCompact, formatNumber, formatUsd, getInitials, matchStatusMeta } from "@/lib/format";
+import {
+  cleanOrgLabel,
+  formatCompact,
+  formatNumber,
+  formatUsd,
+  getInitials,
+  matchStatusMeta,
+} from "@/lib/format";
 import { toPgVectorLiteral } from "@/lib/gemini-proxy";
 import { runReadOnlyAnalyticsSql } from "@/lib/db";
 
@@ -11,10 +18,14 @@ describe("format utilities", () => {
     expect(formatUsd(0)).toBe("$0");
   });
 
-  it("formats numbers, initials, and provenance badges accurately", () => {
+  it("formats numbers, initials, org labels, and provenance badges accurately", () => {
     expect(formatNumber(139149)).toBe("139,149");
     expect(formatCompact(7_620_000)).toBe("7.62M");
     expect(getInitials("Amanda (Urbina) Hunter")).toBe("AH");
+    expect(cleanOrgLabel("Biodesign Center for Applied Structural Discovery", "ASD")).toBe("ASD");
+    expect(
+      cleanOrgLabel("School of Sustainable Engineering and the Built Environment", null, 24)
+    ).toBe("Sustainable Engineering…");
     expect(matchStatusMeta("confirmed_match").tone).toBe("confirmed");
     expect(matchStatusMeta("possible_match").tone).toBe("possible");
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Command } from "cmdk";
@@ -20,22 +20,66 @@ import {
   Trophy,
   Menu,
   X,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { SmokedGlassAiDrawer, type AiChatScope } from "./smoked-glass-ai-drawer";
 
+export type AtlasTheme = "light" | "dark";
+
 interface AtlasUiContextValue {
   openAiDrawer: (opts?: { prompt?: string; scope?: AiChatScope }) => void;
   openCommandPalette: () => void;
+  theme: AtlasTheme;
+  toggleTheme: () => void;
+  setTheme: (next: AtlasTheme) => void;
 }
 
 const AtlasUiContext = createContext<AtlasUiContextValue>({
   openAiDrawer: () => {},
   openCommandPalette: () => {},
+  theme: "light",
+  toggleTheme: () => {},
+  setTheme: () => {},
 });
 
 export function useAtlasUi() {
   return useContext(AtlasUiContext);
+}
+
+// External theme store subscribed to html.dark + custom "atlas-theme-change" event
+const themeListeners = new Set<() => void>();
+
+function subscribeTheme(cb: () => void) {
+  themeListeners.add(cb);
+  return () => {
+    themeListeners.delete(cb);
+  };
+}
+
+function getClientThemeSnapshot(): AtlasTheme {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): AtlasTheme {
+  return "light";
+}
+
+function applyDocumentTheme(next: AtlasTheme) {
+  if (typeof document === "undefined") return;
+  if (next === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+  try {
+    localStorage.setItem("atlas-theme", next);
+  } catch {
+    // ignore storage errors
+  }
+  themeListeners.forEach((fn) => fn());
 }
 
 interface SearchHit {
@@ -60,9 +104,18 @@ const INDEX_NAV = [
   { href: "/network#excellence", label: "Faculty Excellence", icon: Award, badge: "2,053" },
 ];
 
+const MOBILE_TABS = [
+  { href: "/", label: "Discover", icon: Compass },
+  { href: "/scholars", label: "Scholars", icon: Users },
+  { href: "/network", label: "Units", icon: Network },
+  { href: "/funding", label: "Funding", icon: BarChart3 },
+];
+
 export function AtlasShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const theme = useSyncExternalStore(subscribeTheme, getClientThemeSnapshot, getServerThemeSnapshot);
+
   const [cmdOpen, setCmdOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -72,7 +125,11 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [searchMs, setSearchMs] = useState<number | null>(null);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K (Omni-search) and Cmd/Ctrl+J (Smoked Glass AI Drawer)
+  const toggleTheme = () => {
+    applyDocumentTheme(theme === "dark" ? "light" : "dark");
+  };
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K (Omni-search), Cmd/Ctrl+J (AI Drawer), Cmd/Ctrl+Shift+L (Theme)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -81,6 +138,9 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
         e.preventDefault();
         setAiOpen((v) => !v);
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        applyDocumentTheme(getClientThemeSnapshot() === "dark" ? "light" : "dark");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -138,17 +198,22 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
       value={{
         openAiDrawer,
         openCommandPalette: () => setCmdOpen(true),
+        theme,
+        toggleTheme,
+        setTheme: applyDocumentTheme,
       }}
     >
-      <div className="min-h-screen bg-[#f8f7f4] text-[#171717]">
+      <div className="min-h-screen bg-[#f8f7f4] text-[#171717] transition-colors">
         {/* Floating Apple 27 Liquid Glass Sidebar (Desktop) */}
         <aside className="liquid-glass fixed left-3 top-3 bottom-3 z-30 hidden w-[236px] flex-col justify-between rounded-2xl p-3 lg:flex">
           <div className="space-y-4 overflow-y-auto pr-0.5">
             {/* Brand mark */}
-            <Link href="/" className="block rounded-xl px-2 py-1.5 transition hover:bg-black/[0.04]">
+            <Link href="/" className="block rounded-xl px-2 py-1.5 transition hover:bg-black/[0.04] dark:hover:bg-white/[0.06]">
               <div className="flex items-center gap-2">
-                <span className="inline-block h-2.5 w-2.5 rotate-45 bg-[#171717]" />
-                <span className="text-[13px] font-semibold tracking-tight">asu-public-atlas</span>
+                <span className="inline-block h-2.5 w-2.5 rotate-45 bg-[#171717] dark:bg-[#f06a93]" />
+                <span className="text-[13px] font-semibold tracking-tight text-neutral-950 dark:text-white">
+                  asu-public-atlas
+                </span>
               </div>
               <div className="mt-0.5 pl-4 font-mono text-[9px] uppercase tracking-widest text-neutral-500">
                 GLASS BLUEPRINT · PG18
@@ -170,8 +235,8 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
                     className={clsx(
                       "flex items-center justify-between rounded-xl px-2.5 py-2 text-[12.5px] font-medium transition",
                       active
-                        ? "bg-[#171717] text-white shadow-sm"
-                        : "text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-950"
+                        ? "bg-[#171717] text-white shadow-sm dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                        : "text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-950 dark:hover:bg-white/[0.06]"
                     )}
                   >
                     <span className="flex items-center gap-2">
@@ -179,7 +244,12 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
                       {item.label}
                     </span>
                     {item.badge ? (
-                      <span className={clsx("font-mono text-[10px] tabular-nums", active ? "text-neutral-300" : "text-neutral-400")}>
+                      <span
+                        className={clsx(
+                          "font-mono text-[10px] tabular-nums",
+                          active ? "text-neutral-300 dark:text-neutral-600" : "text-neutral-400"
+                        )}
+                      >
                         {item.badge}
                       </span>
                     ) : null}
@@ -204,15 +274,20 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
                     className={clsx(
                       "flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[12.5px] font-medium transition",
                       active
-                        ? "bg-[#171717] text-white shadow-sm"
-                        : "text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-950"
+                        ? "bg-[#171717] text-white shadow-sm dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                        : "text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-950 dark:hover:bg-white/[0.06]"
                     )}
                   >
                     <span className="flex items-center gap-2">
                       <Icon className="h-3.5 w-3.5" />
                       {item.label}
                     </span>
-                    <span className={clsx("font-mono text-[10px] tabular-nums", active ? "text-neutral-300" : "text-neutral-400")}>
+                    <span
+                      className={clsx(
+                        "font-mono text-[10px] tabular-nums",
+                        active ? "text-neutral-300 dark:text-neutral-600" : "text-neutral-400"
+                      )}
+                    >
                       {item.badge}
                     </span>
                   </Link>
@@ -230,8 +305,8 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
                 className={clsx(
                   "flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[12.5px] font-medium transition",
                   pathname === "/ai"
-                    ? "bg-[#171717] text-white shadow-sm"
-                    : "text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-950"
+                    ? "bg-[#171717] text-white shadow-sm dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                    : "text-neutral-700 hover:bg-black/[0.05] hover:text-neutral-950 dark:hover:bg-white/[0.06]"
                 )}
               >
                 <span className="flex items-center gap-2">
@@ -294,22 +369,54 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* Public Firewall Badge (matching Figma 75:11 bottom-left) */}
-          <div className="mt-2 rounded-xl border border-[#1f6b36]/20 bg-[#1f6b36]/[0.06] p-2.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#1f6b36]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b36]" />
-              PUBLIC FIREWALL ACTIVE
+          {/* Sidebar Footer: Segmented Theme Switch + Public Firewall Badge */}
+          <div className="mt-2 space-y-2">
+            <div className="grid grid-cols-2 rounded-xl border border-black/10 bg-[#faf9f6] p-0.5 font-mono text-[10px]">
+              <button
+                type="button"
+                onClick={() => applyDocumentTheme("light")}
+                className={clsx(
+                  "flex items-center justify-center gap-1.5 rounded-lg py-1 font-medium transition",
+                  theme === "light"
+                    ? "bg-[#171717] text-white shadow-xs"
+                    : "text-neutral-500 hover:text-neutral-900"
+                )}
+              >
+                <Sun className="h-3 w-3" />
+                Paper
+              </button>
+              <button
+                type="button"
+                onClick={() => applyDocumentTheme("dark")}
+                className={clsx(
+                  "flex items-center justify-center gap-1.5 rounded-lg py-1 font-medium transition",
+                  theme === "dark"
+                    ? "bg-[#f2efe9] text-[#0a0b0e] shadow-xs"
+                    : "text-neutral-500 hover:text-neutral-900"
+                )}
+                data-keep-light={theme === "dark" ? "true" : undefined}
+              >
+                <Moon className="h-3 w-3" />
+                Obsidian
+              </button>
             </div>
-            <p className="mt-1 text-[10px] leading-snug text-neutral-600">
-              Nexus Roster, Biodesign DB user IDs &amp; private emails excluded.
-            </p>
+
+            <div className="rounded-xl border border-[#1f6b36]/20 bg-[#1f6b36]/[0.06] p-2.5">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#1f6b36]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b36] dark:bg-[#52c478]" />
+                PUBLIC FIREWALL ACTIVE
+              </div>
+              <p className="mt-1 text-[10px] leading-snug text-neutral-600">
+                Nexus Roster, Biodesign DB user IDs &amp; private emails excluded.
+              </p>
+            </div>
           </div>
         </aside>
 
         {/* Main Viewport */}
         <div className="flex min-h-screen flex-col lg:pl-[260px]">
           {/* Floating Glass Header Bar */}
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[#f8f7f4]/85 px-4 py-3 backdrop-blur-md lg:px-6">
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-2.5 bg-[#f8f7f4]/85 px-4 py-3 backdrop-blur-md lg:px-6">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setMobileMenu((v) => !v)}
@@ -321,14 +428,14 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
               <div className="hidden items-center rounded-full border border-black/10 bg-white/90 p-0.5 shadow-xs sm:flex">
                 <button
                   onClick={() => router.back()}
-                  className="rounded-full p-1.5 text-neutral-500 hover:bg-black/5 hover:text-neutral-900"
+                  className="rounded-full p-1.5 text-neutral-500 hover:bg-black/5 hover:text-neutral-900 dark:hover:bg-white/10"
                   aria-label="Back"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
                 <button
                   onClick={() => router.forward()}
-                  className="rounded-full p-1.5 text-neutral-500 hover:bg-black/5 hover:text-neutral-900"
+                  className="rounded-full p-1.5 text-neutral-500 hover:bg-black/5 hover:text-neutral-900 dark:hover:bg-white/10"
                   aria-label="Forward"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -340,7 +447,7 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
             {/* Glass Command Capsule (⌘K) */}
             <button
               onClick={() => setCmdOpen(true)}
-              className="flex h-9 w-full max-w-[440px] items-center justify-between rounded-full border border-black/10 bg-white/90 px-3.5 text-xs text-neutral-500 shadow-xs transition hover:border-black/20 hover:bg-white"
+              className="flex h-9 w-full max-w-[420px] items-center justify-between rounded-full border border-black/10 bg-white/90 px-3.5 text-xs text-neutral-500 shadow-xs transition hover:border-black/20 hover:bg-white"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search className="h-3.5 w-3.5 text-neutral-400" />
@@ -351,40 +458,72 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
               </kbd>
             </button>
 
-            {/* Right Actions: Scope Quick Pill + Smoked Glass Atlas AI Launcher */}
-            <div className="flex items-center gap-2">
-              <div className="hidden items-center rounded-full border border-black/10 bg-white/90 p-0.5 text-[11px] font-medium xl:flex">
+            {/* Right Actions: Scope Quick Pill + Theme Toggle + Smoked Glass Atlas AI Launcher */}
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden shrink-0 items-center whitespace-nowrap rounded-full border border-black/10 bg-white/90 p-0.5 text-[11px] font-medium xl:flex">
                 <Link
                   href="/"
+                  data-keep-light={pathname === "/" && theme === "dark" ? "true" : undefined}
                   className={clsx(
                     "rounded-full px-3 py-1 transition",
-                    pathname === "/" ? "bg-[#171717] text-white" : "text-neutral-600 hover:text-neutral-950"
+                    pathname === "/"
+                      ? "bg-[#171717] text-white dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                      : "text-neutral-600 hover:text-neutral-950"
                   )}
                 >
                   All Public
                 </Link>
                 <Link
                   href="/biodesign"
+                  data-keep-light={pathname === "/biodesign" && theme === "dark" ? "true" : undefined}
                   className={clsx(
                     "rounded-full px-3 py-1 transition",
-                    pathname === "/biodesign" ? "bg-[#171717] text-white" : "text-neutral-600 hover:text-neutral-950"
+                    pathname === "/biodesign"
+                      ? "bg-[#171717] text-white dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                      : "text-neutral-600 hover:text-neutral-950"
                   )}
                 >
                   Biodesign
                 </Link>
                 <Link
                   href="/funding"
+                  data-keep-light={pathname === "/funding" && theme === "dark" ? "true" : undefined}
                   className={clsx(
                     "rounded-full px-3 py-1 transition",
-                    pathname === "/funding" ? "bg-[#171717] text-white" : "text-neutral-600 hover:text-neutral-950"
+                    pathname === "/funding"
+                      ? "bg-[#171717] text-white dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                      : "text-neutral-600 hover:text-neutral-950"
                   )}
                 >
                   Runway
                 </Link>
               </div>
+
+              {/* Persistent Light / Dark Mode Toggle Button */}
+              <button
+                type="button"
+                data-slot="theme-toggle"
+                onClick={toggleTheme}
+                title={`Switch to ${theme === "dark" ? "Light (Sonoran Paper)" : "Dark (Obsidian Blueprint)"} mode (⌘⇧L)`}
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                className="flex h-9 items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 font-mono text-[11px] font-medium text-neutral-700 shadow-xs transition hover:border-black/25 hover:bg-white"
+              >
+                {theme === "dark" ? (
+                  <>
+                    <Sun className="h-3.5 w-3.5 text-[#f5b041]" />
+                    <span className="hidden sm:inline">Light</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-3.5 w-3.5 text-[#8c1d40]" />
+                    <span className="hidden sm:inline">Dark</span>
+                  </>
+                )}
+              </button>
+
               <button
                 onClick={() => setAiOpen(true)}
-                className="flex h-9 items-center gap-2 rounded-full bg-[#111214] px-4 text-xs font-medium text-white shadow-sm transition hover:bg-[#23252a]"
+                className="flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#111214] px-4 text-xs font-medium text-white shadow-sm transition hover:bg-[#23252a] dark:border dark:border-white/15 dark:bg-[#1b1e26]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#f06a93]" />
                 <span>Atlas AI</span>
@@ -397,24 +536,64 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
           {mobileMenu ? (
             <div className="border-b border-black/10 bg-white px-4 py-3 lg:hidden">
               <div className="grid grid-cols-2 gap-2 text-xs font-medium">
-                {[...EXPLORE_NAV, ...INDEX_NAV, { href: "/biodesign", label: "Biodesign", icon: Microscope }, { href: "/ai", label: "Atlas AI Studio", icon: Sparkles }].map(
-                  (item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileMenu(false)}
-                      className="flex items-center gap-2 rounded-lg border border-black/10 px-3 py-2 hover:bg-neutral-50"
-                    >
-                      <item.icon className="h-3.5 w-3.5 text-[#8c1d40]" />
-                      {item.label}
-                    </Link>
-                  )
-                )}
+                {[
+                  ...EXPLORE_NAV,
+                  ...INDEX_NAV,
+                  { href: "/biodesign", label: "Biodesign (177)", icon: Microscope },
+                  { href: "/ai", label: "Atlas AI Studio", icon: Sparkles },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenu(false)}
+                    className="flex items-center gap-2 rounded-lg border border-black/10 px-3 py-2 hover:bg-neutral-50"
+                  >
+                    <item.icon className="h-3.5 w-3.5 text-[#8c1d40]" />
+                    {item.label}
+                  </Link>
+                ))}
               </div>
             </div>
           ) : null}
 
-          <main className="flex-1 px-4 pb-16 pt-2 lg:px-6">{children}</main>
+          <main className="flex-1 px-4 pb-24 pt-2 lg:px-6 lg:pb-16">{children}</main>
+        </div>
+
+        {/* Floating iOS 27 × Geist Mobile Bottom Liquid Glass Tab Bar + AI Orb (Figma Screen 04 · 78:4) */}
+        <div className="fixed inset-x-0 bottom-3 z-30 flex items-center justify-center gap-2.5 px-4 lg:hidden">
+          <nav
+            aria-label="Mobile primary navigation"
+            className="liquid-glass flex flex-1 max-w-[330px] items-center justify-between rounded-full p-1.5"
+          >
+            {MOBILE_TABS.map((tab) => {
+              const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+              const Icon = tab.icon;
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  data-keep-light={active && theme === "dark" ? "true" : undefined}
+                  className={clsx(
+                    "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10px] font-medium transition",
+                    active
+                      ? "bg-[#171717] text-white dark:bg-[#f2efe9] dark:text-[#0a0b0e]"
+                      : "text-neutral-600"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+          <button
+            type="button"
+            onClick={() => setAiOpen(true)}
+            aria-label="Open Atlas AI"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#111214] text-[#f06a93] shadow-lg ring-1 ring-white/15"
+          >
+            <Sparkles className="h-5 w-5" />
+          </button>
         </div>
 
         {/* Smoked Glass AI Drawer */}
@@ -429,7 +608,7 @@ export function AtlasShell({ children }: { children: React.ReactNode }) {
         {/* Global ⌘K Omni-Search Command Palette */}
         {cmdOpen ? (
           <div
-            className="fixed inset-0 z-50 flex items-start justify-center bg-black/35 pt-20 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 pt-20 backdrop-blur-xs"
             onClick={() => setCmdOpen(false)}
           >
             <div

@@ -52,23 +52,30 @@ flowchart LR
 
 | Query / Operation | Measured Execution Time | Notes |
 | :--- | ---: | :--- |
-| `Q1` ⌘K Omni-Search (139K papers + 16K grants + scholars + Skysong IP) | **8.11 ms** | Indexed GIN `tsvector` + `pg_trgm` across 4 tables |
-| Dynamic Funding Runway (`get_funding_runway_as_of`, all 16,259 grants) | **23.47 ms** | Live straight-line time-prorated calculation for any date |
+| `Q1` ⌘K Omni-Search (139K papers + 16K grants + scholars + Skysong IP) | **8.61 ms** | Indexed GIN `tsvector` + `pg_trgm` across 4 tables |
+| Dynamic Funding Runway (`get_funding_runway_as_of`, all 16,259 grants) | **25.34 ms** | Live straight-line time-prorated calculation for any date |
+| Hybrid `pgvector` HNSW + Lexical RRF (all **145,065** `halfvec(768)` chunks) | **1.53 ms** | `gemini-embedding-001` HNSW (`halfvec_cosine_ops`) + GIN FTS |
+| Repeat Cited AI Answer (`POST /api/ai/chat` exact/semantic cache) | **3.50 ms** | Sub-millisecond DB lookup (`0.48–0.81 ms`), `$0` upstream LLM |
 | Researcher 1-Hop Collaboration Ego-Network | **0.01 ms** | Indexed `person_collaboration_edges` |
 | Read-Only AI SQL Sandbox (`ai_assistant_ro`) | **Verified Blocked** | `transaction_read_only = on`, 3s timeout, `CREATE`/`TEMP` revoked |
 
 ---
 
-## Key Features & Screens (`Figma · 12 Apple 27 × Geist — Glass Blueprint`)
+## Key Features & All 13 Figma Screens (`12 · Apple 27 × Geist — Glass Blueprint`)
 
-- **Discovery & Cross-Unit Atlas (`/`):** Editorial hero with circular top cross-unit corridor gauge, 4-column blueprint crosshair KPI strip, Triple-Crown public scholars table, annual trajectory chart, discipline galaxy, and Quick AI Capsule.
-- **Global `⌘K` Omni-Search & `⌘J` Smoked Glass AI Drawer:** Sub-15 ms keyboard-driven search across scholars, papers, grants, and Skysong IP, paired with a context-aware Obsidian AI drawer showing live SQL/RAG tool traces and verified citations.
-- **Scholar 360° Dossier (`/scholars/[slug]`):** Multi-source provenance badges, precomputed 5-audience AI briefs (`Scientists`, `Students`, `Industry/IP`, `Executive`, `Public`), dynamic funding portfolio with clickable multi-PI team drills, Skysong IP, honors & spotlight videos, collaborator network, and `pgvector` semantic partner recommendations.
-- **Dynamic Funding Runway Suite (`/funding` & `/grants/[id]`):** Interactive date scrubber (`2024`–`2030`) recomputing exact Ended vs. straight-line time-prorated Active Elapsed & Remaining balances, Expiration Cliff chart, Shared vs. Unshared Remaining Funds Leaderboard (`Lead PI`, `Equal Split 1/N`, `Sole Unshared`, `Full Credit`), and Multi-PI Shared Team Roster drill-down.
-- **Biodesign Institute Public Explorer (`/biodesign`):** Strictly public slice across all 16 ASU Biodesign centers, 177 public scholars, cross-unit bridges, and Biodesign remaining funding leaderboard.
-- **Dark Constellation & Faculty Excellence Hall (`/network`):** Dark-mode cross-unit collaboration network graph paired with searchable Faculty Excellence honors and 99 spotlight videos.
-- **Atlas AI Studio — Codex Layout (`/ai`):** Full-screen split AI workspace with thread history, verified tool call traces (`ai_assistant_ro`), inline SQL result tables, citation pills, and live context/vector telemetry.
+- **Global Light (`Sonoran Warm Paper`) & Dark (`Obsidian Blueprint`) Theme Engine:** Persistent top-bar & sidebar Light/Dark toggle button (`⌘⇧L`) with zero-flash persistence and WCAG AA semantic token contrast across all routes.
+- **Discovery & Cross-Unit Atlas (`/`, Screen 01 · `75:11`):** Editorial hero with circular top cross-unit corridor gauge, 4-column blueprint crosshair KPI strip, Triple-Crown public scholars ledger with `2px` maroon hover rules, annual trajectory chart, discipline galaxy, and Quick AI Capsule.
+- **Global `⌘K` Omni-Search, `⌘J` Smoked Glass AI Drawer & iOS 27 Mobile Tab Bar (Screen 04 · `78:4`):** Sub-15 ms keyboard-driven search, context-aware Obsidian AI drawer with live SQL/RAG tool traces, and responsive floating Liquid Glass bottom navigation bar on mobile.
+- **Scholar 360° Dossier (`/scholars/[slug]`, Screen 02 · `76:4` & Dark `49:4`):** Section jump tabs, one-click `Export Public Brief` Markdown download, precomputed 5-audience AI briefs, proportional sponsor funding bar, Skysong IP, honors & spotlight videos, collaborator network, and `pgvector` semantic partner recommendations.
+- **Individual Scholar Funding Flow & Co-PI Team Overlap Matrix (`/scholars/[slug]/funding`, Screens 12 & 13 · `108:4` & `163:4`):** Personal 4-lens attribution KPIs (`1/N Split`, `Sole Unshared`, `Shared Exposure`, `Ended Exact`), Personal Runway & Expiration Timeline (`2022–2030`) Gantt chart, `[N PIs · View Team ↗]` flow pills, and Multi-PI Co-Investigator Overlap Matrix with live dark inspector.
+- **Researcher Multi-Filter Leaderboard (`/scholars`, Screen 07 · `84:5`):** Top metric sort pills, 3-column `#01 / #02 / #03` Podium Leader Strip with `+` crosshairs, `Export CSV`, and `Analyze Top 10 in AI`.
+- **Dynamic Funding Runway, Shared vs. Unshared Leaderboards & Shared Grant Team Rosters (`/funding` & `/grants/[id]`, Screens 08–11 · `94:4`, `98:5`, `102:4`, `107:4`):** Portfolio Status Decomposition stacked bars, 90-day cliff badge, 4-column Attribution Pool KPIs, `Unshared vs. Shared Mix` visual bars, and Multi-PI Shared Team Roster with dark `Selected Member · Live Funding Preview`.
+- **Biodesign Institute Public Explorer (`/biodesign`, Screen 05 · `82:5`):** Click-to-filter bars across all 16 public Biodesign centers, 177 public scholars, and right-hand dark `Selected Biodesign Scholar` live inspector.
+- **Dark Constellation & Faculty Excellence Hall (`/network`, Screen 03 · `77:4`):** Dual-ring quadratic Bézier SVG constellation with `Active Corridor` SQL inspector + Spotlight Video Hero banner above 2,053 honors & 99 videos.
+- **Atlas AI Studio — Codex Layout (`/ai`, Screen 06 · `83:4`):** 3-pane AI workspace with thread history, verified `ai_assistant_ro` SQL/RRF traces, `@Mention Scholar` composer pills, `Copy Markdown` / `Export Table CSV`, and live 145,065-vector context telemetry.
 - **Publications Explorer (`/publications`) & Skysong IP Marketplace (`/technologies`):** Full-text faceted browsing across 139,149 publications and 1,405 licensable technologies.
+
+See [docs/STAGE_ARCHITECTURE.md](docs/STAGE_ARCHITECTURE.md) for the complete **`feat/*` -> `dev` -> `staging` -> `main` promotion pipeline** and exact storage map (codebase, PG18 cluster, 202 MB Parquet embedding backup, Cloudflare Secrets Store, and gitignored stage env files).
 
 ---
 

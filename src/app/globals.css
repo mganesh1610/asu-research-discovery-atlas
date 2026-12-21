@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-serif: var(--font-newsreader), Georgia, serif;
 
-  --color-canvas: #f8f7f4;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f4f2ec;
-  --color-ink: #171717;
-  --color-ink-secondary: #54534e;
-  --color-ink-muted: #76746e;
-  --color-rule: rgba(23, 23, 23, 0.09);
-  --color-rule-strong: rgba(23, 23, 23, 0.16);
+  --color-canvas: var(--atlas-canvas);
+  --color-surface: var(--atlas-surface);
+  --color-surface-subtle: var(--atlas-surface-subtle);
+  --color-ink: var(--atlas-ink);
+  --color-ink-secondary: var(--atlas-ink-secondary);
+  --color-ink-muted: var(--atlas-ink-muted);
+  --color-rule: var(--atlas-rule);
+  --color-rule-strong: var(--atlas-rule-strong);
 
-  --color-maroon: #8c1d40;
-  --color-maroon-soft: #fdf2f5;
-  --color-emerald: #1f6b36;
+  --color-maroon: var(--atlas-maroon);
+  --color-maroon-soft: var(--atlas-maroon-soft);
+  --color-emerald: var(--atlas-emerald);
   --color-emerald-bright: #34c759;
-  --color-skysong: #0f52ba;
-  --color-amber: #b45309;
+  --color-skysong: var(--atlas-skysong);
+  --color-amber: var(--atlas-amber);
 
   --color-obsidian: #111214;
   --color-obsidian-surface: #181a1f;
@@ -29,16 +31,51 @@
   --color-obsidian-rose: #f06a93;
 }
 
+:root {
+  color-scheme: light;
+  --atlas-canvas: #f8f7f4;
+  --atlas-surface: #ffffff;
+  --atlas-surface-subtle: #faf9f6;
+  --atlas-ink: #171717;
+  --atlas-ink-secondary: #54534e;
+  --atlas-ink-muted: #76746e;
+  --atlas-rule: rgba(23, 23, 23, 0.09);
+  --atlas-rule-strong: rgba(23, 23, 23, 0.16);
+  --atlas-maroon: #8c1d40;
+  --atlas-maroon-soft: #fdf2f5;
+  --atlas-emerald: #1f6b36;
+  --atlas-skysong: #0f52ba;
+  --atlas-amber: #b45309;
+}
+
+html.dark {
+  color-scheme: dark;
+  --atlas-canvas: #0a0b0e;
+  --atlas-surface: #13151a;
+  --atlas-surface-subtle: #191c23;
+  --atlas-ink: #f2efe9;
+  --atlas-ink-secondary: #b4b2aa;
+  --atlas-ink-muted: #85837c;
+  --atlas-rule: rgba(255, 255, 255, 0.1);
+  --atlas-rule-strong: rgba(255, 255, 255, 0.18);
+  --atlas-maroon: #f06a93;
+  --atlas-maroon-soft: rgba(240, 106, 147, 0.12);
+  --atlas-emerald: #52c478;
+  --atlas-skysong: #64a6ff;
+  --atlas-amber: #f5b041;
+}
+
 * {
   box-sizing: border-box;
 }
 
 html,
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
+  background-color: var(--atlas-canvas);
+  color: var(--atlas-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
 .tabular-nums {
@@ -55,14 +92,21 @@ body {
     0 12px 32px rgba(23, 23, 23, 0.06);
 }
 
-/* Smoked Glass Obsidian AI Surface */
+html.dark .liquid-glass {
+  background: linear-gradient(180deg, rgba(21, 24, 31, 0.9) 0%, rgba(14, 16, 21, 0.86) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.11),
+    0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* Smoked Glass Obsidian AI Surface (always obsidian in both modes) */
 .smoked-glass {
   background: linear-gradient(180deg, rgba(17, 18, 20, 0.96) 0%, rgba(22, 24, 29, 0.98) 100%);
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 24px 60px rgba(0, 0, 0, 0.32);
+    0 24px 60px rgba(0, 0, 0, 0.36);
 }
 
 /* 1px Blueprint Grid Crosshair Marker */
@@ -83,6 +127,88 @@ body {
   user-select: none;
 }
 
+html.dark .blueprint-cell::before {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+/* DESIGN.md Scholar Ledger Row 2px Sonoran Maroon Left Hairline (110ms) */
+.ledger-row {
+  position: relative;
+  transition: background-color 110ms ease-out, box-shadow 110ms ease-out;
+}
+.ledger-row:hover {
+  box-shadow: inset 2.5px 0 0 var(--atlas-maroon);
+}
+
+/* Comprehensive Dark-Mode Plate & Ink Remapping (excludes fixed dark hero/smoked-glass CTAs) */
+html.dark .bg-\[\#f8f7f4\] {
+  background-color: var(--atlas-canvas) !important;
+}
+html.dark .bg-\[\#f8f7f4\]\/85 {
+  background-color: rgba(10, 11, 14, 0.85) !important;
+}
+html.dark :where(.bg-white):not([data-keep-light]) {
+  background-color: var(--atlas-surface) !important;
+}
+html.dark :where(.bg-white\/90):not([data-keep-light]) {
+  background-color: rgba(19, 21, 26, 0.92) !important;
+}
+html.dark :where(.bg-\[\#faf9f6\], .bg-neutral-50):not([data-keep-light]) {
+  background-color: var(--atlas-surface-subtle) !important;
+}
+html.dark :where(.bg-neutral-100):not([data-keep-light]) {
+  background-color: #222630 !important;
+}
+html.dark :where(.hover\:bg-\[\#faf9f6\]:hover, .hover\:bg-neutral-50:hover, .hover\:bg-neutral-100:hover, .hover\:bg-white:hover):not([data-keep-light]) {
+  background-color: #20242e !important;
+}
+
+/* Dark-Mode Typography Contrast (WCAG AA on #13151a / #191c23) */
+html.dark :where(.text-\[\#171717\], .text-neutral-950, .text-neutral-900):not([data-keep-light]) {
+  color: var(--atlas-ink) !important;
+}
+html.dark :where(.text-neutral-800, .text-neutral-700):not([data-keep-light]) {
+  color: #d6d3cb !important;
+}
+html.dark :where(.text-neutral-600, .text-neutral-500):not([data-keep-light]) {
+  color: var(--atlas-ink-secondary) !important;
+}
+html.dark :where(.text-neutral-400):not([data-keep-light]) {
+  color: var(--atlas-ink-muted) !important;
+}
+
+/* AA-Contrast Semantic Punctuation Accents in Dark Mode */
+html.dark :where(.text-\[\#8c1d40\]) {
+  color: #f06a93 !important;
+}
+html.dark :where(.text-\[\#1f6b36\]) {
+  color: #52c478 !important;
+}
+html.dark :where(.text-\[\#0f52ba\]) {
+  color: #64a6ff !important;
+}
+html.dark :where(.bg-\[\#8c1d40\]\/10, .bg-\[\#8c1d40\]\/\[0\.06\]) {
+  background-color: rgba(240, 106, 147, 0.14) !important;
+}
+html.dark :where(.bg-\[\#1f6b36\]\/10, .bg-\[\#1f6b36\]\/\[0\.06\], .bg-\[\#1f6b36\]\/12) {
+  background-color: rgba(82, 196, 120, 0.14) !important;
+}
+html.dark :where(.bg-\[\#0f52ba\]\/10) {
+  background-color: rgba(100, 166, 255, 0.15) !important;
+}
+
+/* Dark-Mode 1px Hairline Borders & Dividers */
+html.dark :where(.border-black\/10, .border-black\/15, .border-black\/\[0\.08\], .border-black\/\[0\.06\], .border-neutral-200) {
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+html.dark :where(.divide-black\/\[0\.06\] > :not(:last-child)) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark select option {
+  background-color: #13151a;
+  color: #f2efe9;
+}
+
 /* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -95,6 +221,7 @@ body {
   background: rgba(23, 23, 23, 0.16);
   border-radius: 9999px;
 }
+html.dark ::-webkit-scrollbar-thumb,
 .smoked-glass ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
 }

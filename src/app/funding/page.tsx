@@ -3,10 +3,10 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Calendar, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Calendar, Download, Sparkles, Users } from "lucide-react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAtlasUi } from "@/components/atlas-shell";
-import { formatNumber, formatUsd } from "@/lib/format";
+import { cleanOrgLabel, exportRowsToCsv, formatNumber, formatUsd } from "@/lib/format";
 
 interface RunwayResponse {
   elapsedMs: number;
@@ -104,7 +104,7 @@ function FundingSuiteInner() {
   const [tab, setTab] = useState<"runway" | "leaderboard">(
     sp.get("tab") === "leaderboard" ? "leaderboard" : "runway"
   );
-  const [biodesignOnly, setBiodesignOnly] = useState(false);
+  const [biodesignOnly, setBiodesignOnly] = useState(sp.get("biodesign") === "true");
   const [mode, setMode] = useState<"lead_pi" | "equal_split" | "sole_unshared" | "full_credit">(
     "lead_pi"
   );
@@ -280,39 +280,127 @@ function FundingSuiteInner() {
               </div>
             </div>
 
-            {/* Expiration Cliff Chart */}
-            <div className="rounded-2xl border border-black/10 bg-white p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-800">
-                  Remaining Funds by Expiration Year
-                </h2>
-                <span className="font-mono text-[11px] text-[#1f6b36]">
-                  {s ? formatUsd(s.est_remaining_usd) : ""}
-                </span>
-              </div>
-              <div className="h-[210px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={runway?.expiryCliff || []}>
-                    <XAxis dataKey="expiry_year" tick={{ fontSize: 11, fill: "#76746e" }} />
-                    <YAxis
-                      tickFormatter={(v) => formatUsd(v)}
-                      tick={{ fontSize: 11, fill: "#76746e" }}
-                      width={64}
-                    />
-                    <Tooltip
-                      formatter={(val: unknown) => formatUsd(Number(val))}
-                      contentStyle={{ borderRadius: 12, fontSize: 12 }}
-                    />
-                    <Bar dataKey="est_remaining_usd" name="Est. Remaining" radius={[6, 6, 0, 0]}>
-                      {(runway?.expiryCliff || []).map((entry, idx) => (
-                        <Cell
-                          key={entry.expiry_year}
-                          fill={idx === 0 ? "#d97706" : idx === 1 ? "#1f6b36" : "#0f52ba"}
+            {/* Portfolio Status Decomposition + Expiration Cliff Chart (matching Figma 94:4) */}
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="rounded-2xl border border-black/10 bg-white p-5 space-y-4">
+                <div className="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-800">
+                  Portfolio Status Decomposition ({s ? formatUsd(s.total_awarded_usd) : "$8.38B"})
+                </div>
+                {s ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between font-mono text-[11px]">
+                        <span className="font-medium text-neutral-800">
+                          All Public Awards ({formatNumber(s.total_grants_count)})
+                        </span>
+                        <span className="text-neutral-500">{formatUsd(s.total_awarded_usd)}</span>
+                      </div>
+                      <div className="flex h-3 overflow-hidden rounded-full bg-neutral-100">
+                        <div
+                          className="bg-neutral-400"
+                          style={{
+                            width: `${Math.round((s.ended_awarded_usd / Math.max(1, s.total_awarded_usd)) * 100)}%`,
+                          }}
                         />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                        <div
+                          className="bg-[#8c1d40]"
+                          style={{
+                            width: `${Math.round((s.active_elapsed_usd / Math.max(1, s.total_awarded_usd)) * 100)}%`,
+                          }}
+                        />
+                        <div
+                          className="bg-[#1f6b36]"
+                          style={{
+                            width: `${Math.max(2, Math.round((s.est_remaining_usd / Math.max(1, s.total_awarded_usd)) * 100))}%`,
+                          }}
+                        />
+                      </div>
+                      <div className="flex justify-between font-mono text-[10px] text-neutral-500">
+                        <span>Ended {formatUsd(s.ended_awarded_usd)}</span>
+                        <span>Elapsed {formatUsd(s.active_elapsed_usd)}</span>
+                        <span className="font-semibold text-[#1f6b36]">
+                          Rem {formatUsd(s.est_remaining_usd)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 border-t border-black/[0.06] pt-3">
+                      <div className="flex justify-between font-mono text-[11px]">
+                        <span className="font-medium text-neutral-800">
+                          Active Ongoing Zoom ({formatNumber(s.active_grants_count)} grants)
+                        </span>
+                        <span className="font-semibold text-neutral-900">
+                          {formatUsd(s.active_awarded_usd)}
+                        </span>
+                      </div>
+                      <div className="flex h-3 overflow-hidden rounded-full bg-neutral-100">
+                        <div
+                          className="bg-[#171717]"
+                          style={{
+                            width: `${Math.max(0, 100 - Number(s.pct_active_remaining))}%`,
+                          }}
+                        />
+                        <div
+                          className="bg-[#1f6b36]"
+                          style={{ width: `${Number(s.pct_active_remaining)}%` }}
+                        />
+                      </div>
+                      <div className="font-mono text-[10px] text-[#1f6b36]">
+                        Est. Remaining: {formatUsd(s.est_remaining_usd)} (
+                        {Number(s.pct_active_remaining).toFixed(1)}% runway left)
+                      </div>
+                    </div>
+
+                    {(runway?.activeGrants || []).some((g) => g.days_left <= 90) ? (
+                      <div className="flex items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 font-mono text-[10.5px] text-amber-700">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {
+                            (runway?.activeGrants || []).filter((g) => g.days_left <= 90)
+                              .length
+                          }{" "}
+                          top active grants expire within 90 days of {asOf}
+                        </span>
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+
+              {/* Expiration Cliff Chart */}
+              <div className="rounded-2xl border border-black/10 bg-white p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-800">
+                    Remaining Funds by Expiration Year
+                  </h2>
+                  <span className="font-mono text-[11px] text-[#1f6b36]">
+                    {s ? formatUsd(s.est_remaining_usd) : ""}
+                  </span>
+                </div>
+                <div className="h-[190px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={runway?.expiryCliff || []}>
+                      <XAxis dataKey="expiry_year" tick={{ fontSize: 11, fill: "#76746e" }} />
+                      <YAxis
+                        tickFormatter={(v) => formatUsd(v)}
+                        tick={{ fontSize: 11, fill: "#76746e" }}
+                        width={60}
+                      />
+                      <Tooltip
+                        formatter={(val: unknown) => formatUsd(Number(val))}
+                        contentStyle={{ borderRadius: 12, fontSize: 12 }}
+                      />
+                      <Bar dataKey="est_remaining_usd" name="Est. Remaining" radius={[6, 6, 0, 0]}>
+                        {(runway?.expiryCliff || []).map((entry, idx) => (
+                          <Cell
+                            key={entry.expiry_year}
+                            fill={idx === 0 ? "#d97706" : idx === 1 ? "#1f6b36" : "#0f52ba"}
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
             </div>
 
@@ -458,6 +546,111 @@ est_remaining = award_usd * remaining_ratio;`}
       ) : (
         /* Remaining Funds Leaderboard — Shared vs. Unshared (Figma 98:5 & 102:4) */
         <div className="space-y-4">
+          {/* 4-Column Attribution Pool KPI Strip (Figma 98:5 & 102:4) */}
+          <div className="grid grid-cols-2 rounded-2xl border border-black/10 bg-white sm:grid-cols-4">
+            <div className="blueprint-cell border-b border-r border-black/10 p-4 sm:border-b-0">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                {biodesignOnly ? "Biodesign Est. Remaining" : "Total Est. Remaining"}
+              </div>
+              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1f6b36]">
+                {biodesignOnly
+                  ? bio
+                    ? formatUsd(bio.est_remaining_usd)
+                    : "—"
+                  : s
+                    ? formatUsd(s.est_remaining_usd)
+                    : "—"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-neutral-500">
+                {biodesignOnly
+                  ? `${bio?.active_grants ?? 0} active Biodesign awards`
+                  : `${s?.active_grants_count ?? 0} active ASU awards`}
+              </div>
+            </div>
+
+            <div className="blueprint-cell border-b border-black/10 p-4 sm:border-b-0 sm:border-r">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                Unshared / Sole-PI Pool
+              </div>
+              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#8c1d40]">
+                {formatUsd(
+                  leaderboard.reduce((acc, r) => acc + Number(r.sole_unshared_rem_usd || 0), 0)
+                )}
+              </div>
+              <div className="mt-0.5 text-[11px] text-neutral-500">
+                100% single-PI awards (top-60 cohort)
+              </div>
+            </div>
+
+            <div className="blueprint-cell border-r border-black/10 p-4">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                Shared Multi-PI Split Pool
+              </div>
+              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#0f52ba]">
+                {formatUsd(
+                  leaderboard.reduce((acc, r) => acc + Number(r.shared_split_rem_usd || 0), 0)
+                )}
+              </div>
+              <div className="mt-0.5 text-[11px] text-neutral-500">
+                1/N fractional team share (top-60 cohort)
+              </div>
+            </div>
+
+            <div className="blueprint-cell p-4">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                Biodesign Active Runway
+              </div>
+              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-neutral-900">
+                {bio ? formatUsd(bio.est_remaining_usd) : "—"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-neutral-500">
+                Across 16 public Biodesign centers
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Leader Podium Strip (Figma 98:5 & 102:4) */}
+          {leaderboard.length >= 3 ? (
+            <div className="grid rounded-2xl border border-black/10 bg-white md:grid-cols-3">
+              {leaderboard.slice(0, 3).map((p, idx) => (
+                <Link
+                  key={p.person_id}
+                  href={p.slug ? `/scholars/${p.slug}/funding` : `/scholars`}
+                  className={`blueprint-cell p-4 transition hover:bg-[#faf9f6] ${
+                    idx < 2 ? "border-b border-black/10 md:border-b-0 md:border-r" : ""
+                  }`}
+                >
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-500">
+                    #0{idx + 1} {mode.replace("_", " ")} LEADER
+                  </div>
+                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                    <span className="truncate font-serif text-xl font-medium text-neutral-950">
+                      {p.full_name}
+                    </span>
+                    <span
+                      className={`shrink-0 font-mono text-xl font-semibold tabular-nums ${
+                        idx === 0
+                          ? "text-[#1f6b36]"
+                          : idx === 1
+                            ? "text-[#0f52ba]"
+                            : "text-[#8c1d40]"
+                      }`}
+                    >
+                      {formatUsd(p.ranked_metric_usd ?? p.lead_pi_remaining_usd)}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 truncate text-xs text-neutral-500">
+                    {cleanOrgLabel(p.primary_unit, null, 34)}
+                  </div>
+                  <div className="mt-1.5 font-mono text-[10.5px] text-neutral-500">
+                    1/N Split: {formatUsd(p.equal_split_remaining_usd)} · Sole:{" "}
+                    {formatUsd(p.sole_unshared_rem_usd)} · {p.active_grants_count} active
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 bg-white px-4 py-3">
             <div className="flex flex-wrap gap-1.5 text-xs">
               {(
@@ -470,6 +663,7 @@ est_remaining = award_usd * remaining_ratio;`}
               ).map((lens) => (
                 <button
                   key={lens.id}
+                  type="button"
                   onClick={() => setMode(lens.id)}
                   className={`rounded-full px-3 py-1 font-medium transition ${
                     mode === lens.id
@@ -481,57 +675,112 @@ est_remaining = award_usd * remaining_ratio;`}
                 </button>
               ))}
             </div>
-            <span className="font-mono text-[10px] text-neutral-500">
-              Live SQL RPC: {lbMs ?? "—"} ms
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[10px] text-neutral-500">
+                Live SQL RPC: {lbMs ?? "—"} ms
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  exportRowsToCsv(`asu-remaining-funds-${mode}-${asOf}.csv`, leaderboard as unknown as Record<string, unknown>[])
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-[#faf9f6] px-3 py-1 font-mono text-[11px] font-medium text-neutral-700 hover:bg-neutral-100"
+              >
+                <Download className="h-3 w-3" />
+                Export CSV ↗
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-black/10 bg-white">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-black/10 bg-[#faf9f6] font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                  <th className="px-4 py-3">#</th>
-                  <th className="px-4 py-3">Scholar &amp; Unit</th>
-                  <th className="px-4 py-3 text-right">Active (Sole / Shared)</th>
+                  <th className="px-4 py-3">Rk</th>
+                  <th className="px-4 py-3">Lead Researcher · Unit</th>
                   <th className="px-4 py-3 text-right">Lead PI Rem</th>
-                  <th className="px-4 py-3 text-right">Equal 1/N Rem</th>
-                  <th className="px-4 py-3 text-right">Sole Unshared</th>
+                  <th className="px-4 py-3 text-right">Split (1/N)</th>
+                  <th className="px-4 py-3 text-right">Sole Unsh.</th>
                   <th className="px-4 py-3 text-right">Ended Exact</th>
+                  <th className="w-44 px-4 py-3 text-right">Unshared vs. Shared Mix</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.06]">
-                {leaderboard.map((row) => (
-                  <tr key={row.person_id} className="hover:bg-[#faf9f6]">
-                    <td className="px-4 py-3 font-mono text-neutral-400">{row.rank_pos}</td>
-                    <td className="px-4 py-3">
-                      <Link
-                        href={row.slug ? `/scholars/${row.slug}` : `/scholars/${row.person_id}`}
-                        className="font-semibold text-[#8c1d40] hover:underline"
-                      >
-                        {row.full_name}
-                      </Link>
-                      <div className="text-[11px] text-neutral-500">{row.primary_unit}</div>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums">
-                      {row.active_grants_count}{" "}
-                      <span className="text-neutral-400">
-                        ({row.sole_active_count}s / {row.shared_active_count}m)
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#1f6b36]">
-                      {formatUsd(row.lead_pi_remaining_usd)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0f52ba]">
-                      {formatUsd(row.equal_split_remaining_usd)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-neutral-800">
-                      {formatUsd(row.sole_unshared_rem_usd)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-neutral-500">
-                      {formatUsd(row.ended_awarded_usd)}
-                    </td>
-                  </tr>
-                ))}
+                {leaderboard.map((row) => {
+                  const totalSplitBase = Math.max(
+                    0.01,
+                    Number(row.equal_split_remaining_usd || 0)
+                  );
+                  const solePct = Math.min(
+                    100,
+                    Math.round((Number(row.sole_unshared_rem_usd || 0) / totalSplitBase) * 100)
+                  );
+                  const sharedPct = Math.max(0, 100 - solePct);
+                  return (
+                    <tr key={row.person_id} className="ledger-row hover:bg-[#faf9f6]">
+                      <td className="px-4 py-3 font-mono text-neutral-400">
+                        #{String(row.rank_pos).padStart(2, "0")}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Link
+                            href={
+                              row.slug
+                                ? `/scholars/${row.slug}/funding`
+                                : `/scholars/${row.person_id}`
+                            }
+                            className="font-semibold text-[#8c1d40] hover:underline"
+                          >
+                            {row.full_name}
+                          </Link>
+                          {row.is_biodesign ? (
+                            <span className="rounded bg-[#1f6b36]/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#1f6b36]">
+                              BIODESIGN
+                            </span>
+                          ) : null}
+                          {row.sole_active_count > 0 && row.shared_active_count === 0 ? (
+                            <span className="rounded bg-[#8c1d40]/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#8c1d40]">
+                              100% SOLO
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="text-[11px] text-neutral-500">
+                          {cleanOrgLabel(row.primary_unit, null, 38)} · {row.active_grants_count}{" "}
+                          active ({row.sole_active_count}s / {row.shared_active_count}m)
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#1f6b36]">
+                        {formatUsd(row.lead_pi_remaining_usd)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#0f52ba]">
+                        {formatUsd(row.equal_split_remaining_usd)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#8c1d40]">
+                        {formatUsd(row.sole_unshared_rem_usd)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-neutral-500">
+                        {formatUsd(row.ended_awarded_usd)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-neutral-200">
+                          {solePct > 0 ? (
+                            <div className="bg-[#8c1d40]" style={{ width: `${solePct}%` }} />
+                          ) : null}
+                          {sharedPct > 0 ? (
+                            <div className="bg-[#0f52ba]" style={{ width: `${sharedPct}%` }} />
+                          ) : null}
+                        </div>
+                        <div className="mt-1 text-right font-mono text-[9.5px] text-neutral-500">
+                          {solePct === 100
+                            ? "100% Unshared"
+                            : solePct === 0
+                              ? "100% Shared Team"
+                              : `${solePct}% Solo · ${sharedPct}% Shared`}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,20 +1,24 @@
 {
   "name": "asu-research-discovery-atlas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
-    "dev:staging": "dotenv -e .env.staging.local -- next dev -p 3001",
+    "dev": "./scripts/run_stage.sh dev next-dev",
+    "dev:staging": "./scripts/run_stage.sh staging next-dev",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "./scripts/run_stage.sh dev next-start",
+    "start:staging": "./scripts/run_stage.sh staging next-start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:migrate:dev": "./scripts/migrate.sh --env dev",
     "db:migrate:staging": "./scripts/migrate.sh --env staging",
-    "audit:public": "python3 scripts/audit_public_only.py --env dev",
-    "benchmark:db": "cd etl && uv run python ../scripts/benchmark_db.py --env dev"
+    "audit:public": "cd etl && uv run python ../scripts/audit_public_only.py --env dev",
+    "audit:staging": "cd etl && uv run python ../scripts/audit_public_only.py --env staging",
+    "benchmark:db": "cd etl && uv run python ../scripts/benchmark_db.py --env dev",
+    "benchmark:staging": "cd etl && uv run python ../scripts/benchmark_db.py --env staging",
+    "stage:promote": "./scripts/promote_stage.sh"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.14",

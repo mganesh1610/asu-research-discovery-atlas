@@ -11,10 +11,13 @@ import {
   PlayCircle,
   Shield,
   BookOpen,
+  Download,
+  BarChart3,
 } from "lucide-react";
 import { useAtlasUi } from "@/components/atlas-shell";
 import { SourcePill, StatusDot } from "@/components/blueprint-primitives";
 import {
+  downloadTextFile,
   formatCompact,
   formatDateShort,
   formatNumber,
@@ -177,21 +180,85 @@ export default function ScholarDossierPage() {
   const r = data.fundingRunway;
   const activeBrief = data.aiBriefs.find((b) => b.audience === audience) || data.aiBriefs[0];
 
+  // Aggregate top sponsors for proportional funding bar (Figma 76:4 & 49:4)
+  const sponsorTotals = new Map<string, number>();
+  for (const g of data.fundingPortfolio) {
+    const k = g.primary_funder || "External Sponsor";
+    sponsorTotals.set(k, (sponsorTotals.get(k) || 0) + Number(g.award_total_usd || 0));
+  }
+  const topSponsors = Array.from(sponsorTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4);
+
+  const totalRunwayBase = Math.max(
+    1,
+    Number(r?.ended_awarded_usd || 0) + Number(r?.active_awarded_usd || 0)
+  );
+  const endedPct = Math.round((Number(r?.ended_awarded_usd || 0) / totalRunwayBase) * 100);
+  const elapsedActivePct = Math.round((Number(r?.active_elapsed_usd || 0) / totalRunwayBase) * 100);
+  const remActivePct = Math.max(0, 100 - endedPct - elapsedActivePct);
+
+  const handleExportBrief = () => {
+    const md = [
+      `# ${s.display_name} — ASU Public Research Dossier`,
+      `- **Title & Primary Unit:** ${s.primary_title || "Faculty"} · ${s.primary_org_name || "ASU"}`,
+      `- **Data Scope:** Public portals only (ASU Pure 2026-10-08, Skysong IP 2026-12-02, Faculty Excellence 2026-12-02)`,
+      `- **Sponsored Funding:** ${formatUsd(s.total_grant_funding_usd)} across ${s.grants_count} Pure grants (Est. Active Remaining: ${formatUsd(r?.est_remaining_usd ?? 0)})`,
+      `- **Scholarly Impact:** ${s.publications_count} publications · ${formatNumber(s.display_citations)} citations · h-index ${s.display_h_index}`,
+      `- **Skysong Innovations IP:** ${s.technologies_count} public cases · **Excellence Honors:** ${s.fe_awards_count}`,
+      activeBrief ? `\n## AI Executive Summary (${activeBrief.audience})\n${activeBrief.tldr_one_sentence}\n\n${activeBrief.overview_100w}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    downloadTextFile(`${s.slug}-public-dossier.md`, md, "text/markdown;charset=utf-8");
+  };
+
   return (
     <div className="mx-auto max-w-[1320px] space-y-6">
-      {/* Top breadcrumb + Actions */}
+      {/* Top breadcrumb + Section Jump Tabs + Export Brief + AI Actions (Figma 76:4) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/scholars"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-600 hover:text-neutral-950"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Scholars Directory
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/scholars"
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-600 hover:text-neutral-950"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Scholars
+          </Link>
+          <div className="hidden items-center gap-1 rounded-full border border-black/10 bg-white px-1.5 py-1 font-mono text-[11px] md:flex">
+            <a href="#sec-funding" className="rounded-full px-2.5 py-0.5 text-neutral-700 hover:bg-neutral-100">
+              01 Funding ({s.grants_count})
+            </a>
+            <a href="#sec-ip" className="rounded-full px-2.5 py-0.5 text-neutral-700 hover:bg-neutral-100">
+              02 Skysong IP ({s.technologies_count})
+            </a>
+            <a href="#sec-honors" className="rounded-full px-2.5 py-0.5 text-neutral-700 hover:bg-neutral-100">
+              03 Honors ({s.fe_awards_count})
+            </a>
+            <a href="#sec-pubs" className="rounded-full px-2.5 py-0.5 text-neutral-700 hover:bg-neutral-100">
+              06 Pubs ({s.publications_count})
+            </a>
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[10px] text-neutral-400">
-            Dossier query: {data.elapsedMs} ms
+            {data.elapsedMs} ms
           </span>
+          <Link
+            href={`/scholars/${s.slug}/funding`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#1f6b36]/30 bg-[#1f6b36]/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#1f6b36] hover:bg-[#1f6b36]/20"
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            Individual Runway &amp; Teams →
+          </Link>
+          <button
+            type="button"
+            onClick={handleExportBrief}
+            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-neutral-700 hover:bg-neutral-100"
+          >
+            <Download className="h-3 w-3" />
+            Export Public Brief ↗
+          </button>
           <button
             onClick={() =>
               openAiDrawer({
@@ -207,7 +274,7 @@ export default function ScholarDossierPage() {
             className="inline-flex items-center gap-1.5 rounded-full bg-[#111214] px-4 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-[#8c1d40]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#f06a93]" />
-            Ask Smoked Glass AI about {s.display_name.split(" ")[0]}
+            Ask Smoked Glass AI
           </button>
         </div>
       </div>
@@ -333,8 +400,8 @@ export default function ScholarDossierPage() {
           </div>
         ) : null}
 
-        {/* 01 — Sponsored Funding & Active Federal Grants (with Shared Team Drill-down!) */}
-        <div className="border-b border-black/10 p-6">
+        {/* 01 — Sponsored Funding & Active Federal Grants (with Proportional Bar + Shared Team Drill-down!) */}
+        <div id="sec-funding" className="border-b border-black/10 p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#8c1d40]">
               01 · Sponsored Funding &amp; Dynamic Runway (As of {data.asOf})
@@ -349,6 +416,28 @@ export default function ScholarDossierPage() {
               </div>
             ) : null}
           </div>
+
+          {data.fundingPortfolio.length > 0 ? (
+            <div className="mb-4 space-y-2">
+              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-neutral-100">
+                <div className="bg-[#8c1d40]" style={{ width: `${endedPct}%` }} title="Ended Grants" />
+                <div className="bg-[#171717]" style={{ width: `${elapsedActivePct}%` }} title="Active Elapsed" />
+                <div className="bg-[#1f6b36]" style={{ width: `${remActivePct}%` }} title="Active Est. Remaining" />
+              </div>
+              <div className="flex flex-wrap items-center gap-4 font-mono text-[10px] text-neutral-500">
+                {topSponsors.map(([spName, amt], idx) => {
+                  const dotColors = ["bg-[#8c1d40]", "bg-[#0f52ba]", "bg-[#1f6b36]", "bg-[#d97706]"];
+                  return (
+                    <span key={spName} className="inline-flex items-center gap-1.5">
+                      <span className={`h-2 w-2 rounded-full ${dotColors[idx % dotColors.length]}`} />
+                      <span className="max-w-[200px] truncate">{spName}</span>
+                      <span className="font-semibold text-neutral-800">{formatUsd(amt)}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
           <div className="divide-y divide-black/[0.06]">
             {data.fundingPortfolio.slice(0, 12).map((g) => (
@@ -413,7 +502,7 @@ export default function ScholarDossierPage() {
 
         {/* 02 Skysong IP & 03 Faculty Excellence Honors (2-Column Grid) */}
         <div className="grid border-b border-black/10 lg:grid-cols-2">
-          <div className="blueprint-cell border-b border-black/10 p-6 lg:border-b-0 lg:border-r">
+          <div id="sec-ip" className="blueprint-cell border-b border-black/10 p-6 lg:border-b-0 lg:border-r">
             <h2 className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#0f52ba]">
               <Shield className="h-3.5 w-3.5" />
               02 · Skysong Innovations IP ({data.technologies.length})
@@ -455,7 +544,7 @@ export default function ScholarDossierPage() {
             </div>
           </div>
 
-          <div className="blueprint-cell p-6">
+          <div id="sec-honors" className="blueprint-cell p-6">
             <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-[#1f6b36]">
               03 · Academies &amp; Faculty Excellence Honors ({data.honors.length})
             </h2>
@@ -535,7 +624,7 @@ export default function ScholarDossierPage() {
             ) : null}
           </div>
 
-          <div className="blueprint-cell p-6">
+          <div id="sec-honors" className="blueprint-cell p-6">
             <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-neutral-800">
               05 · Elsevier Fingerprint Concepts
             </h2>
@@ -556,7 +645,7 @@ export default function ScholarDossierPage() {
         </div>
 
         {/* 06 Top Cited Public Works */}
-        <div className="p-6">
+        <div id="sec-pubs" className="p-6">
           <h2 className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-neutral-800">
             <BookOpen className="h-3.5 w-3.5 text-[#8c1d40]" />
             06 · Top Cited Public Works ({formatNumber(s.publications_count)} Pure)

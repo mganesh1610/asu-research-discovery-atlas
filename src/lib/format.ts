@@ -54,3 +54,68 @@ export function matchStatusMeta(status: string | null | undefined): {
       return { label: "Source Native", tone: "neutral" };
   }
 }
+
+export function cleanOrgLabel(
+  name: string | null | undefined,
+  code?: string | null,
+  maxLen = 28
+): string {
+  if (code && code.trim().length >= 2 && code.trim().length <= 14) {
+    return code.trim();
+  }
+  if (!name) return "ASU Unit";
+  const cleaned = name
+    .replace(/^Biodesign Center for\s+/i, "Biodesign ")
+    .replace(/^Virginia G\. Piper Center for\s+/i, "Biodesign ")
+    .replace(/^Swette Center for\s+/i, "Swette ")
+    .replace(/^Ira A\. Fulton Schools of Engineering$/i, "Fulton Engineering")
+    .replace(/^School of\s+/i, "")
+    .replace(/^Department of\s+/i, "")
+    .replace(/,\s*Center for$/i, "")
+    .trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  const words = cleaned.split(/\s+/);
+  let acc = "";
+  for (const w of words) {
+    if ((acc + " " + w).trim().length > maxLen) break;
+    acc = (acc + " " + w).trim();
+  }
+  return acc.length >= 8 ? `${acc}…` : `${cleaned.slice(0, maxLen - 1)}…`;
+}
+
+export function downloadTextFile(
+  filename: string,
+  content: string,
+  mimeType = "text/plain;charset=utf-8"
+): void {
+  if (typeof window === "undefined") return;
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function exportRowsToCsv(
+  filename: string,
+  rows: Record<string, unknown>[]
+): void {
+  if (!rows || rows.length === 0) return;
+  const headers = Object.keys(rows[0]);
+  const escapeCsv = (val: unknown) => {
+    const s = val === null || val === undefined ? "" : String(val);
+    if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  };
+  const lines = [
+    headers.join(","),
+    ...rows.map((r) => headers.map((h) => escapeCsv(r[h])).join(",")),
+  ];
+  downloadTextFile(filename, lines.join("\n"), "text/csv;charset=utf-8");
+}
